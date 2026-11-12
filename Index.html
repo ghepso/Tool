@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Game Tracker & QLV Kỷ Luật</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --primary: #3b82f6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 12px;
+            max-width: 650px;
+            margin: 0 auto;
+            padding-bottom: 60px;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 8px;
+        }
+        header h1 {
+            font-size: 16px;
+            color: var(--primary);
+            margin-bottom: 2px;
+        }
+        header p {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Thanh chọn Game dạng List Dropdown gọn gàng */
+        .game-select-box {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 10px;
+            margin-bottom: 8px;
+        }
+        .game-select-box label {
+            font-size: 11px;
+            color: var(--text-muted);
+            display: block;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 700;
+        }
+        .game-select-box select {
+            width: 100%;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid var(--primary);
+            border-radius: 6px;
+            color: var(--text-main);
+            padding: 8px 10px;
+            font-size: 14px;
+            font-weight: 700;
+            outline: none;
+        }
+        
+        /* Thanh điều khiển chính trên cùng & Checkbox Đợi nhỏ gọn */
+        .control-panel {
+            position: sticky;
+            top: 0;
+            background: var(--bg-color);
+            padding: 6px 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 8px;
+        }
+        .control-top-row {
+            display: grid;
+            grid-template-columns: 2fr 2fr 1fr 1fr;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+        .control-sub-row {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 0 2px;
+        }
+        .wait-checkbox-label {
+            font-size: 12px;
+            color: #c084fc;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            background: rgba(139, 92, 246, 0.15);
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+        .wait-checkbox-label input {
+            width: 15px;
+            height: 15px;
+            accent-color: #8b5cf6;
+            cursor: pointer;
+        }
+
+        button {
+            padding: 10px 6px;
+            font-size: 13px;
+            font-weight: 700;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            color: white;
+            transition: opacity 0.2s;
+        }
+        button:active { opacity: 0.8; }
+        button:disabled { opacity: 0.4; cursor: not-allowed; }
+        
+        /* Màu nút bấm */
+        .btn-banker, .btn-long { background-color: #ef4444; } /* Đỏ */
+        .btn-player { background-color: #3b82f6; } /* Xanh dương */
+        .btn-tiger { background-color: #f59e0b; color: #000; } /* Vàng */
+        .btn-black { background-color: #334155; border: 1px solid #64748b; color: #f8fafc; } /* Đen */
+        
+        .btn-undo { background-color: #64748b; font-size: 12px; }
+        .btn-clear { background-color: #475569; font-size: 12px; }
+
+        /* Cards Layout */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .card h3 {
+            font-size: 11px;
+            margin-bottom: 6px;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Khung Hướng dẫn cược nổi bật */
+        .bet-guide-box {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(16, 185, 129, 0.15));
+            border: 1px solid var(--primary);
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        .bet-guide-title {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+        .bet-guide-content {
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1.5;
+        }
+
+        /* Hình khối (Badge) nổi bật cho cửa cược và dự đoán */
+        .badge-bet-pill {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 6px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+            margin: 2px 4px;
+            font-size: 15px;
+        }
+        .bg-player { background-color: #3b82f6; color: white; border: 1px solid #60a5fa; }
+        .bg-banker { background-color: #ef4444; color: white; border: 1px solid #f87171; }
+        .bg-tiger { background-color: #f59e0b; color: #000; border: 1px solid #fbbf24; }
+        .bg-black { background-color: #1e293b; color: #f8fafc; border: 2px solid #64748b; }
+        .bg-wait { background-color: #8b5cf6; color: white; border: 1px solid #a78bfa; }
+
+        /* Prediction & Method */
+        .pred-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .pred-box {
+            background: rgba(0,0,0,0.25);
+            padding: 8px;
+            border-radius: 8px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .pred-val {
+            font-size: 16px;
+            font-weight: 800;
+            margin-top: 4px;
+            min-height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .pp-desc {
+            font-size: 12px;
+            color: var(--warning);
+            margin-top: 4px;
+            font-weight: 700;
+        }
+
+        /* QLV Inputs */
+        .qlv-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .qlv-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .qlv-input-group label {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+        .qlv-input-group input, .qlv-input-group select {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-main);
+            padding: 6px 8px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .qlv-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 6px;
+        }
+        .btn-reset-profit {
+            background-color: #d97706;
+            font-size: 12px;
+            padding: 8px;
+            flex: 1;
+            border-radius: 6px;
+        }
+        .btn-sound-test {
+            background-color: #2563eb;
+            font-size: 12px;
+            padding: 8px;
+            border-radius: 6px;
+        }
+
+        .discipline-banner {
+            background: rgba(245, 158, 11, 0.15);
+            border: 1px solid var(--warning);
+            border-radius: 8px;
+            padding: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--warning);
+            text-align: center;
+            margin-top: 6px;
+        }
+
+        /* Bảng Cầu Chính 6 Hàng (Big Road) & Cầu W/L */
+        .table-container {
+            overflow-x: auto;
+            width: 100%;
+            border: 1px solid var(--border);
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            padding: 4px;
+            scroll-behavior: smooth;
+        }
+        table {
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+        td {
+            width: 26px;
+            height: 26px;
+            text-align: center;
+            vertical-align: middle;
+            border: 1px solid var(--border);
+            font-weight: 700;
+            font-size: 12px;
+        }
+        .dot {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            margin: auto;
+            color: #fff;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .dot-b, .dot-long { background-color: #ef4444; } /* Đỏ */
+        .dot-p { background-color: #3b82f6; } /* Xanh dương */
+        .dot-tiger { background-color: #f59e0b; color: #000; } /* Vàng */
+        .dot-black { background-color: #334155; color: #fff; border: 1px solid #64748b; } /* Đen */
+        .dot-w { background-color: #f59e0b; color: #000; font-weight: bold; } /* Vàng cho Win */
+        .dot-l { background-color: #ef4444; color: #fff; font-weight: bold; } /* Đỏ cho Loss */
+
+        /* Summary Stats Table */
+        .stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+        .stats-table th, .stats-table td {
+            padding: 5px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+        .stats-table th { color: var(--text-muted); font-weight: 600; }
+
+        /* Bảng W/L Chi tiết */
+        .wl-table-container {
+            max-height: 140px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+        .wl-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+        .wl-table th {
+            background: rgba(0,0,0,0.3);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            padding: 5px;
+            color: var(--text-muted);
+        }
+        .wl-table td {
+            padding: 5px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+        .badge-w { background: rgba(16, 185, 129, 0.2); color: var(--success); font-weight: 700; padding: 2px 6px; border-radius: 4px; }
+        .badge-l { background: rgba(239, 68, 68, 0.2); color: var(--danger); font-weight: 700; padding: 2px 6px; border-radius: 4px; }
+        .badge-wait { background: rgba(139, 92, 246, 0.2); color: #c084fc; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
+
+        /* Popup Modal thông báo giữa màn hình */
+        #alertModal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+        .modal-content {
+            background: var(--card-bg);
+            border: 2px solid var(--warning);
+            border-radius: 12px;
+            padding: 16px;
+            max-width: 320px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            animation: modalScale 0.2s ease-in-out;
+        }
+        @keyframes modalScale {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .modal-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--warning);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+        .modal-body {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            line-height: 1.4;
+            color: var(--text-main);
+        }
+        .modal-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 700;
+            width: 100%;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Popup Modal Thông Báo -->
+    <div id="alertModal">
+        <div class="modal-content">
+            <div class="modal-title">⏰ Nhắc Nhở Kỷ Luật</div>
+            <div class="modal-body" id="modalMessageText">Nội dung thông báo...</div>
+            <button class="modal-btn" onclick="closeAlertModal()">Đã hiểu</button>
+        </div>
+    </div>
+
+    <header>
+        <h1 id="appTitle">Multi-Game Tracker & QLV</h1>
+        <p>Phân tích Cầu Bệt, Đợi Ván & Kỷ Luật</p>
+    </header>
+
+    <!-- THANH CHỌN GAME DẠNG LIST DROPDOWN GỌN GÀNG -->
+    <div class="game-select-box">
+        <label>🎮 Chọn trò chơi theo dõi</label>
+        <select id="gameSelect" onchange="switchGame(this.value)">
+            <option value="bacc">♠️ Baccarat (Player / Banker)</option>
+            <option value="longho">🐉 Long Hổ (Long / Hổ)</option>
+            <option value="chanle1">⚪ Chẵn Lẻ 1 (C: Xanh, L: Đỏ)</option>
+            <option value="chanle2">🔴 Chẵn Lẻ 2 (C: Đỏ, L: Xanh)</option>
+            <option value="rolet">🎡 Roulette (R: Đỏ, B: Đen)</option>
+        </select>
+    </div>
+
+    <!-- Thanh điều khiển chính trên cùng -->
+    <div class="control-panel">
+        <div class="control-top-row">
+            <button id="btnLeft" class="btn-player" onclick="addRecord('left')">Player (P)</button>
+            <button id="btnRight" class="btn-banker" onclick="addRecord('right')">Banker (B)</button>
+            <button class="btn-undo" onclick="undoRecord()">Xóa 1</button>
+            <button class="btn-clear" onclick="clearAll()">Xóa hết</button>
+        </div>
+        <div class="control-sub-row">
+            <label class="wait-checkbox-label">
+                <input type="checkbox" id="waitCheckbox"> Đợi (Nghỉ ván này)
+            </label>
+        </div>
+    </div>
+
+    <!-- KHUNG HƯỚNG DẪN CƯỢC -->
+    <div class="bet-guide-box">
+        <div class="bet-guide-title" id="currentHandTitle">🎯 HƯỚNG DẪN CƯỢC TAY THỨ #1</div>
+        <div class="bet-guide-content" id="currentBetInstruction">Chờ nhập dữ liệu (&gt;= 2 tay)</div>
+    </div>
+
+    <!-- TỔNG QUAN W/L & LÃI LỖ -->
+    <div class="card">
+        <h3>📊 Thống Kê Tổng Quan & Lãi Lỗ</h3>
+        <table class="stats-table">
+            <thead>
+                <tr>
+                    <th>Tổng tay</th>
+                    <th>Thắng</th>
+                    <th>Thua</th>
+                    <th>Lãi/Lỗ Thực Tế</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td id="statTotal">0</td>
+                    <td style="color: var(--success); font-weight: 700;" id="statWins">0</td>
+                    <td style="color: var(--danger); font-weight: 700;" id="statLosses">0</td>
+                    <td id="statProfit" style="font-weight: 700;">0k</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Khung Dự đoán & Phương pháp -->
+    <div class="card">
+        <div class="pred-grid">
+            <div class="pred-box">
+                <div style="font-size: 11px; color: var(--text-muted);">🔮 DỰ ĐOÁN TIẾP THEO</div>
+                <div class="pred-val" id="predictionDisplay">--</div>
+            </div>
+            <div class="pred-box">
+                <div style="font-size: 11px; color: var(--text-muted);">⚙️ PHƯƠNG PHÁP (PP)</div>
+                <div class="pp-desc" id="methodDisplay">Chờ dữ liệu</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BẢNG CẦU CHÍNH 6 HÀNG (BIG ROAD) -->
+    <div class="card">
+        <h3 id="mainRoadTitle">📊 Bảng Cầu Chính (Big Road - 6 Hàng)</h3>
+        <div class="table-container" id="containerMain">
+            <table id="mainTable"></table>
+        </div>
+    </div>
+
+    <!-- BẢNG CẦU W/L 6 HÀNG (W: Vàng, L: Đỏ) -->
+    <div class="card">
+        <h3>📊 Bảng Cầu W/L (6 Hàng - W: Vàng, L: Đỏ)</h3>
+        <div class="table-container" id="containerWLRoad">
+            <table id="wlRoadTable"></table>
+        </div>
+    </div>
+
+    <!-- Bảng W/L Chi tiết -->
+    <div class="card">
+        <h3>📋 Bảng W/L Chi Tiết (Theo Dõi Từng Phiên)</h3>
+        <div class="wl-table-container">
+            <table class="wl-table">
+                <thead>
+                    <tr>
+                        <th>Tay số</th>
+                        <th>Thực tế bàn</th>
+                        <th>Dự đoán</th>
+                        <th>Kết quả W/L</th>
+                    </tr>
+                </thead>
+                <tbody id="wlTableBody">
+                    <tr>
+                        <td colspan="4" style="color: var(--text-muted);">Chưa có dữ liệu lịch sử...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- QUẢN LÝ VỐN (QLV) & DÃY VÀO TIỀN -->
+    <div class="card">
+        <h3>💰 Quản Lý Vốn & Dãy Cược (Đơn vị: k)</h3>
+        <div class="qlv-grid">
+            <div class="qlv-input-group">
+                <label>Min Sòng (k)</label>
+                <input type="number" id="minStake" value="10" oninput="autoCalculateStopLoss()">
+            </div>
+            <div class="qlv-input-group">
+                <label>Chọn Preset Nhanh</label>
+                <select id="stepPreset" onchange="selectStepPreset()">
+                    <option value="bcr2win" selected>BCR 2 Lệnh Win (15 cấp)</option>
+                    <option value="1,2,5,11,23,48">Ct: 1, 2, 5, 11, 23, 48</option>
+                    <option value="1,3,7,15,31,63">Ct: 1, 3, 7, 15, 31, 63</option>
+                    <option value="fib">Fibonacci</option>
+                </select>
+            </div>
+        </div>
+        <div class="qlv-input-group" style="margin-bottom: 6px;">
+            <label>Dãy Cược (Có thể xóa bớt cấp tùy ý)</label>
+            <input type="text" id="stepsInput" value="10,10,20,30,40,50,70,90,120,160,220,300,400,550,750" oninput="autoCalculateStopLoss()">
+        </div>
+        <div class="qlv-grid">
+            <div class="qlv-input-group">
+                <label>Mục Tiêu Chốt Lãi (k)</label>
+                <input type="number" id="targetProfit" value="150" onchange="saveAndRender()">
+            </div>
+            <div class="qlv-input-group">
+                <label>Ngưỡng Cắt Lỗ (Tự động tính)</label>
+                <input type="number" id="stopLoss" value="2820" onchange="saveAndRender()">
+            </div>
+        </div>
+        <div class="qlv-actions">
+            <button class="btn-reset-profit" onclick="resetProfit()">🔄 Reset Lãi Phiên Về 0 & Mở Khóa</button>
+            <button class="btn-sound-test" onclick="playAlertSound()">🔊 Test Âm Thanh</button>
+        </div>
+        <div class="discipline-banner" id="disciplineBanner">
+            🛡️ Kỷ luật thép: Đúng, Đủ, Đều, thắng ít là thắng, còn hơn thua nhiều!
+        </div>
+    </div>
+
+<script>
+    let currentGame = localStorage.getItem('bcrdt_current_game') || 'bacc';
+
+    const gameConfig = {
+        'bacc': {
+            title: "Baccarat Tracker & QLV",
+            btnLeftText: "Player (P)",
+            btnRightText: "Banker (B)",
+            leftVal: 'P',
+            rightVal: 'B',
+            leftClass: 'btn-player',
+            rightClass: 'btn-banker',
+            dotLeft: 'dot-p',
+            dotRight: 'dot-b',
+            nameLeft: 'PLAYER (P)',
+            nameRight: 'BANKER (B)'
+        },
+        'longho': {
+            title: "Long Hổ Tracker (Long Đỏ - Hổ Vàng)",
+            btnLeftText: "Long (Đỏ)",
+            btnRightText: "Hổ (Vàng)",
+            leftVal: 'L',
+            rightVal: 'H',
+            leftClass: 'btn-long',
+            rightClass: 'btn-tiger',
+            dotLeft: 'dot-long',
+            dotRight: 'dot-tiger',
+            nameLeft: 'LONG (L)',
+            nameRight: 'HỔ (H)'
+        },
+        'chanle1': {
+            title: "Chẵn Lẻ 1 Tracker (C: Xanh, L: Đỏ)",
+            btnLeftText: "Chẵn (C - Xanh)",
+            btnRightText: "Lẻ (L - Đỏ)",
+            leftVal: 'C',
+            rightVal: 'L',
+            leftClass: 'btn-player',
+            rightClass: 'btn-banker',
+            dotLeft: 'dot-p',
+            dotRight: 'dot-b',
+            nameLeft: 'CHẴN (C)',
+            nameRight: 'LẺ (L)'
+        },
+        'chanle2': {
+            title: "Chẵn Lẻ 2 Tracker (C: Đỏ, L: Xanh)",
+            btnLeftText: "Chẵn (C - Đỏ)",
+            btnRightText: "Lẻ (L - Xanh)",
+            leftVal: 'C',
+            rightVal: 'L',
+            leftClass: 'btn-banker',
+            rightClass: 'btn-player',
+            dotLeft: 'dot-b',
+            dotRight: 'dot-p',
+            nameLeft: 'CHẴN (C)',
+            nameRight: 'LẺ (L)'
+        },
+        'rolet': {
+            title: "Roulette Tracker (R: Đỏ, B: Đen)",
+            btnLeftText: "Red (R - Đỏ)",
+            btnRightText: "Black (B - Đen)",
+            leftVal: 'R',
+            rightVal: 'B',
+            leftClass: 'btn-banker',
+            rightClass: 'btn-black',
+            dotLeft: 'dot-b',
+            dotRight: 'dot-black',
+            nameLeft: 'RED (R)',
+            nameRight: 'BLACK (B)'
+        }
+    };
+
+    let historyBacc = JSON.parse(localStorage.getItem('bcrdt_bacc_history')) || [];
+    let profitOffsetBacc = parseFloat(localStorage.getItem('bcrdt_bacc_offset')) || 0;
+
+    let historyLongHo = JSON.parse(localStorage.getItem('bcrdt_longho_history')) || [];
+    let profitOffsetLongHo = parseFloat(localStorage.getItem('bcrdt_longho_offset')) || 0;
+
+    let historyChanLe1 = JSON.parse(localStorage.getItem('bcrdt_chanle1_history')) || [];
+    let profitOffsetChanLe1 = parseFloat(localStorage.getItem('bcrdt_chanle1_offset')) || 0;
+
+    let historyChanLe2 = JSON.parse(localStorage.getItem('bcrdt_chanle2_history')) || [];
+    let profitOffsetChanLe2 = parseFloat(localStorage.getItem('bcrdt_chanle2_offset')) || 0;
+
+    let historyRolet = JSON.parse(localStorage.getItem('bcrdt_rolet_history')) || [];
+    let profitOffsetRolet = parseFloat(localStorage.getItem('bcrdt_rolet_offset')) || 0;
+
+    function getActiveHistory() {
+        if (currentGame === 'bacc') return historyBacc;
+        if (currentGame === 'longho') return historyLongHo;
+        if (currentGame === 'chanle1') return historyChanLe1;
+        if (currentGame === 'chanle2') return historyChanLe2;
+        return historyRolet;
+    }
+    function setActiveHistory(newHist) {
+        if (currentGame === 'bacc') historyBacc = newHist;
+        else if (currentGame === 'longho') historyLongHo = newHist;
+        else if (currentGame === 'chanle1') historyChanLe1 = newHist;
+        else if (currentGame === 'chanle2') historyChanLe2 = newHist;
+        else historyRolet = newHist;
+    }
+    function getActiveOffset() {
+        if (currentGame === 'bacc') return profitOffsetBacc;
+        if (currentGame === 'longho') return profitOffsetLongHo;
+        if (currentGame === 'chanle1') return profitOffsetChanLe1;
+        if (currentGame === 'chanle2') return profitOffsetChanLe2;
+        return profitOffsetRolet;
+    }
+    function setActiveOffset(val) {
+        if (currentGame === 'bacc') profitOffsetBacc = val;
+        else if (currentGame === 'longho') profitOffsetLongHo = val;
+        else if (currentGame === 'chanle1') profitOffsetChanLe1 = val;
+        else if (currentGame === 'chanle2') profitOffsetChanLe2 = val;
+        else profitOffsetRolet = val;
+    }
+
+    if (localStorage.getItem('bcrdt_minStake')) document.getElementById('minStake').value = localStorage.getItem('bcrdt_minStake');
+    if (localStorage.getItem('bcrdt_targetProfit')) document.getElementById('targetProfit').value = localStorage.getItem('bcrdt_targetProfit');
+    if (localStorage.getItem('bcrdt_stepsInput')) document.getElementById('stepsInput').value = localStorage.getItem('bcrdt_stepsInput');
+    if (localStorage.getItem('bcrdt_stepPreset')) document.getElementById('stepPreset').value = localStorage.getItem('bcrdt_stepPreset');
+
+    autoCalculateStopLoss(false);
+
+    function autoCalculateStopLoss(shouldRender = true) {
+        let stepsVal = document.getElementById('stepsInput').value;
+        let baseUnits = stepsVal.split(',').map(Number).filter(n => !isNaN(n));
+        let sumUnits = baseUnits.reduce((a, b) => a + b, 0);
+        let minStake = parseFloat(document.getElementById('minStake').value) || 10;
+        let preset = document.getElementById('stepPreset').value;
+        
+        let calculatedStopLoss;
+        if (preset === 'bcr2win') {
+            calculatedStopLoss = sumUnits * (minStake / 10);
+        } else {
+            calculatedStopLoss = sumUnits * minStake;
+        }
+        
+        document.getElementById('stopLoss').value = calculatedStopLoss;
+        if (shouldRender) {
+            saveAndRender();
+        }
+    }
+
+    function selectStepPreset() {
+        let val = document.getElementById('stepPreset').value;
+        let stepsInput = document.getElementById('stepsInput');
+        if (val === 'bcr2win') {
+            stepsInput.value = '10,10,20,30,40,50,70,90,120,160,220,300,400,550,750';
+        } else if (val === '1,2,5,11,23,48') {
+            stepsInput.value = '1,2,5,11,23,48';
+        } else if (val === '1,3,7,15,31,63') {
+            stepsInput.value = '1,3,7,15,31,63';
+        } else if (val === 'fib') {
+            stepsInput.value = '1,1,2,3,5,8,13,21,34,55,89,144';
+        }
+        localStorage.setItem('bcrdt_stepPreset', val);
+        autoCalculateStopLoss();
+    }
+
+    function isBCR2Win() {
+        let preset = document.getElementById('stepPreset').value;
+        return preset === 'bcr2win';
+    }
+
+    const disciplineMessages = [
+        "Đúng, Đủ, Đều, thắng ít là thắng, còn hơn thua nhiều!",
+        "Bình tĩnh, giữ vững kỷ luật thép!",
+        "Quản lý vốn là chìa khóa thành công, không cay cú!",
+        "Đúng phương pháp, đúng mục tiêu, dừng đúng lúc!",
+        "Kiên nhẫn chờ cầu đẹp, không vội vàng!",
+        "Bảo toàn vốn là ưu tiên số một!",
+        "Thắng không kiêu, bại không nản!",
+        "Tuân thủ nghiêm ngặt ngưỡng cắt lỗ!",
+        "Sắp tết rồi cố gắng lên!"
+    ];
+    let currentMsgIdx = 0;
+
+    function playAlertSound() {
+        try {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContext) return;
+            const ctx = new AudioContext();
+            [0, 0.2].forEach(delay => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, ctx.currentTime + delay);
+                gain.gain.setValueAtTime(0.15, ctx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.15);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(ctx.currentTime + delay);
+                osc.stop(ctx.currentTime + delay + 0.15);
+            });
+        } catch(e) {
+            console.log("Audio error:", e);
+        }
+    }
+
+    function showModal(message) {
+        document.getElementById('modalMessageText').innerText = message;
+        document.getElementById('alertModal').style.display = 'flex';
+    }
+
+    function closeAlertModal() {
+        document.getElementById('alertModal').style.display = 'none';
+    }
+
+    setInterval(() => {
+        playAlertSound();
+        showModal(disciplineMessages[currentMsgIdx]);
+        currentMsgIdx = (currentMsgIdx + 1) % disciplineMessages.length;
+    }, 120000);
+
+    function switchGame(gameKey) {
+        currentGame = gameKey;
+        localStorage.setItem('bcrdt_current_game', gameKey);
+        
+        let selectEl = document.getElementById('gameSelect');
+        if (selectEl && selectEl.value !== gameKey) {
+            selectEl.value = gameKey;
+        }
+        
+        let config = gameConfig[currentGame];
+        document.getElementById('appTitle').innerText = config.title;
+        
+        let btnLeft = document.getElementById('btnLeft');
+        let btnRight = document.getElementById('btnRight');
+        
+        btnLeft.innerText = config.btnLeftText;
+        btnLeft.className = config.leftClass;
+        
+        btnRight.innerText = config.btnRightText;
+        btnRight.className = config.rightClass;
+
+        saveAndRender();
+    }
+
+    function addRecord(side) {
+        let config = gameConfig[currentGame];
+        let val = (side === 'left') ? config.leftVal : config.rightVal;
+        
+        let waitCheckbox = document.getElementById('waitCheckbox');
+        let isWait = waitCheckbox && waitCheckbox.checked;
+        
+        let hist = getActiveHistory();
+        hist.push({ val: val, isWait: isWait });
+        setActiveHistory(hist);
+        
+        if (waitCheckbox) waitCheckbox.checked = false;
+        saveAndRender();
+    }
+
+    function undoRecord() {
+        let hist = getActiveHistory();
+        if (hist.length === 0) return;
+        hist.pop();
+        setActiveHistory(hist);
+        saveAndRender();
+    }
+
+    function clearAll() {
+        if (confirm("Xóa toàn bộ dữ liệu bàn chơi hiện tại?")) {
+            setActiveHistory([]);
+            setActiveOffset(0);
+            localStorage.removeItem('bcrdt_' + currentGame + '_offset');
+            saveAndRender();
+        }
+    }
+
+    function resetProfit() {
+        let minStake = parseFloat(document.getElementById('minStake').value) || 10;
+        let baseUnits = document.getElementById('stepsInput').value.split(',').map(Number);
+        let is2Win = isBCR2Win();
+        let unit = minStake / 10;
+
+        let currentIndex = 0;
+        let subStep = 0;
+        let netProfitBySeq = 0;
+
+        let hist = getActiveHistory();
+        let cleanHistoryForPred = [];
+        let bettingActions = [];
+        for (let i = 0; i < hist.length; i++) {
+            let item = hist[i];
+            let actual = typeof item === 'object' ? item.val : item;
+            let isWait = typeof item === 'object' ? item.isWait : false;
+
+            if (cleanHistoryForPred.length >= 2) {
+                let pred = calculatePrediction(cleanHistoryForPred);
+                let status = (pred === actual) ? 'W' : 'L';
+                bettingActions.push({ status: status, isWait: isWait });
+            }
+            cleanHistoryForPred.push(actual);
+        }
+
+        for (let idx = 0; idx < bettingActions.length; idx++) {
+            let action = bettingActions[idx];
+            if (action.isWait) continue;
+            let curBase = (baseUnits[currentIndex] || baseUnits[0]) * (is2Win ? unit : minStake);
+            let stakeAmt = is2Win ? (subStep === 0 ? curBase : curBase * 2) : curBase;
+
+            if (action.status === 'W') {
+                netProfitBySeq += stakeAmt;
+                if (is2Win) {
+                    if (subStep === 0) {
+                        subStep = 1;
+                    } else {
+                        currentIndex = 0;
+                        subStep = 0;
+                    }
+                } else {
+                    currentIndex = document.getElementById('stepPreset').value === 'fib' ? Math.max(0, currentIndex - 2) : 0;
+                }
+            } else {
+                netProfitBySeq -= stakeAmt;
+                currentIndex = Math.min(currentIndex + 1, baseUnits.length - 1);
+                subStep = 0;
+            }
+        }
+
+        let newOffset = -netProfitBySeq;
+        setActiveOffset(newOffset);
+        localStorage.setItem('bcrdt_' + currentGame + '_offset', newOffset);
+
+        saveAndRender();
+        alert("Đã reset mốc tính lãi/lỗ thực tế về 0k và mở khóa bàn chơi thành công!");
+    }
+
+    function calculatePrediction(arr) {
+        let validArr = arr.filter(x => x);
+        if (validArr.length < 2) return "Chờ thêm";
+        let len = validArr.length;
+        let last1 = validArr[len - 1];
+        let last2 = validArr[len - 2];
+        if (last1 === last2) {
+            return last1;
+        } else {
+            let config = gameConfig[currentGame];
+            return last1 === config.leftVal ? config.rightVal : config.leftVal;
+        }
+    }
+
+    function getMethodName(arr) {
+        let validArr = arr.filter(x => x);
+        if (validArr.length < 2) return "Khởi tạo";
+        let last1 = validArr[validArr.length - 1];
+        let last2 = validArr[validArr.length - 2];
+        return last1 === last2 ? "Bắt Cầu Bệt" : "Bắt Cầu Đảo";
+    }
+
+    // Hàm xác định style màu khối badge tương ứng với kết quả
+    function getBadgeClass(val) {
+        if (currentGame === 'bacc') {
+            return val === 'P' ? 'bg-player' : 'bg-banker';
+        } else if (currentGame === 'longho') {
+            return val === 'L' ? 'bg-banker' : 'bg-tiger';
+        } else if (currentGame === 'chanle1') {
+            return val === 'C' ? 'bg-player' : 'bg-banker';
+        } else if (currentGame === 'chanle2') {
+            return val === 'C' ? 'bg-banker' : 'bg-player';
+        } else if (currentGame === 'rolet') {
+            return val === 'R' ? 'bg-banker' : 'bg-black';
+        }
+        return 'bg-player';
+    }
+
+    function saveAndRender() {
+        let hist = getActiveHistory();
+        let normalizedHistory = hist.map(item => {
+            if (typeof item === 'string') return { val: item, isWait: false };
+            return item;
+        });
+        setActiveHistory(normalizedHistory);
+
+        localStorage.setItem('bcrdt_' + currentGame + '_history', JSON.stringify(normalizedHistory));
+
+        localStorage.setItem('bcrdt_minStake', document.getElementById('minStake').value);
+        localStorage.setItem('bcrdt_targetProfit', document.getElementById('targetProfit').value);
+        localStorage.setItem('bcrdt_stopLoss', document.getElementById('stopLoss').value);
+        localStorage.setItem('bcrdt_stepsInput', document.getElementById('stepsInput').value);
+        localStorage.setItem('bcrdt_stepPreset', document.getElementById('stepPreset').value);
+
+        let config = gameConfig[currentGame];
+        let wins = 0;
+        let losses = 0;
+        let wlDetails = [];
+        let wlRoadItems = [];
+        let bettingActions = [];
+        let cleanHistoryForPred = [];
+
+        for (let i = 0; i < hist.length; i++) {
+            let item = hist[i];
+            let actual = typeof item === 'object' ? item.val : item;
+            let isWait = typeof item === 'object' ? item.isWait : false;
+
+            if (cleanHistoryForPred.length < 2) {
+                wlDetails.push({ index: i + 1, actual, pred: "-", status: isWait ? "WAIT (-)" : "-", isWait });
+            } else {
+                let pred = calculatePrediction(cleanHistoryForPred);
+                let status = "-";
+                if (pred === actual) {
+                    status = "W";
+                    wins++;
+                    wlRoadItems.push('W');
+                } else {
+                    status = "L";
+                    losses++;
+                    wlRoadItems.push('L');
+                }
+
+                if (isWait) {
+                    wlDetails.push({ index: i + 1, actual, pred, status: status + " (Đợi)", isWait: true });
+                } else {
+                    wlDetails.push({ index: i + 1, actual, pred, status: status, isWait: false });
+                }
+
+                bettingActions.push({ status: status, isWait: isWait });
+            }
+            cleanHistoryForPred.push(actual);
+        }
+
+        let minStake = parseFloat(document.getElementById('minStake').value) || 10;
+        let targetProfit = parseFloat(document.getElementById('targetProfit').value) || 150;
+        let stopLoss = parseFloat(document.getElementById('stopLoss').value) || 1200;
+        let baseUnits = document.getElementById('stepsInput').value.split(',').map(Number);
+        let is2Win = isBCR2Win();
+        let unit = minStake / 10;
+
+        let currentIndex = 0;
+        let subStep = 0;
+        let netProfitBySeq = 0;
+        let consecutiveLosses = 0;
+
+        for (let idx = 0; idx < bettingActions.length; idx++) {
+            let action = bettingActions[idx];
+            if (action.isWait) continue;
+
+            let curBase = (baseUnits[currentIndex] || baseUnits[0]) * (is2Win ? unit : minStake);
+            let stakeAmt = is2Win ? (subStep === 0 ? curBase : curBase * 2) : curBase;
+
+            if (action.status === 'W') {
+                netProfitBySeq += stakeAmt;
+                consecutiveLosses = 0;
+                if (is2Win) {
+                    if (subStep === 0) {
+                        subStep = 1;
+                    } else {
+                        currentIndex = 0;
+                        subStep = 0;
+                    }
+                } else {
+                    currentIndex = document.getElementById('stepPreset').value === 'fib' ? Math.max(0, currentIndex - 2) : 0;
+                }
+            } else if (action.status === 'L') {
+                netProfitBySeq -= stakeAmt;
+                consecutiveLosses++;
+                currentIndex = Math.min(currentIndex + 1, baseUnits.length - 1);
+                subStep = 0;
+            }
+        }
+
+        let netProfit = getActiveOffset() + netProfitBySeq;
+        let profitEl = document.getElementById('statProfit');
+        profitEl.innerText = netProfit.toLocaleString() + "k";
+        profitEl.style.color = netProfit >= 0 ? '#10b981' : '#ef4444';
+
+        let isTargetReached = (netProfit >= targetProfit);
+        let isStopLossReached = (netProfit <= -stopLoss);
+        let isLocked = isTargetReached || isStopLossReached;
+
+        ['btnLeft', 'btnRight'].forEach(id => {
+            let el = document.getElementById(id);
+            if (el) el.disabled = isLocked;
+        });
+
+        let nextHandNum = hist.length + 1;
+        let guideTitleEl = document.getElementById('currentHandTitle');
+        let guideContentEl = document.getElementById('currentBetInstruction');
+
+        if (isLocked) {
+            guideTitleEl.innerText = `🔒 BÀN CHƠI ĐÃ TẠM KHÓA`;
+            if (isTargetReached) {
+                guideContentEl.innerHTML = `<span style="color: var(--success); font-weight:800;">ĐÃ ĐẠT TARGET CHỐT LÃI (${netProfit}k)! BẤM RESET ĐỂ TIẾP TỤC.</span>`;
+            } else {
+                guideContentEl.innerHTML = `<span style="color: var(--danger); font-weight:800;">ĐÃ CHẠM NGƯỠNG CẮT LỖ (${netProfit}k)! NGHỈ NGƠI HOẶC RESET.</span>`;
+            }
+        } else {
+            guideTitleEl.innerText = `🎯 HƯỚNG DẪN CƯỢC TAY THỨ #${nextHandNum}`;
+            let validHistoryCount = cleanHistoryForPred.length;
+            if (validHistoryCount < 2) {
+                guideContentEl.innerHTML = `<span style="color: var(--text-muted); font-size: 13px;">Vui lòng nhập ít nhất 2 tay để kích hoạt dự đoán cầu</span>`;
+            } else {
+                let nextVal = calculatePrediction(cleanHistoryForPred);
+                let betName = (nextVal === config.leftVal) ? config.nameLeft : config.nameRight;
+                let badgeClass = getBadgeClass(nextVal);
+                
+                let curBase = (baseUnits[currentIndex] || baseUnits[0]) * (is2Win ? unit : minStake);
+                let currentStakeMoney = is2Win ? (subStep === 0 ? curBase : curBase * 2) : curBase;
+                let stepInfoStr = is2Win ? `Cấp ${currentIndex + 1} (${subStep === 0 ? 'Tay 1' : 'Tay 2 Win Gấp'})` : `B${currentIndex + 1}`;
+                
+                let extraWarning = "";
+                if (consecutiveLosses >= 3) {
+                    extraWarning = `<br><span class="badge-bet-pill bg-wait" style="font-size:12px; margin-top:4px;">⚠️ THUA 3 TAY LIÊN TIẾP -> KHUYẾN NGHỊ ĐỢI (NGHỈ)!</span>`;
+                    playAlertSound();
+                }
+
+                guideContentEl.innerHTML = `Cược ngay: <span class="badge-bet-pill ${badgeClass}">${betName}</span><br>Bước: <span style="color: var(--warning);">${stepInfoStr}</span> — Tiền cược: <span style="color: var(--success); font-size: 17px; font-weight: 800;">${currentStakeMoney}k</span>${extraWarning}`;
+            }
+        }
+
+        let predEl = document.getElementById('predictionDisplay');
+        let methodEl = document.getElementById('methodDisplay');
+        
+        if (cleanHistoryForPred.length < 2) {
+            predEl.innerHTML = "<span style='font-size:13px; color:var(--text-muted);'>Nhập &gt;= 2 tay</span>";
+            methodEl.innerText = "Chờ dữ liệu";
+        } else {
+            let nextVal = calculatePrediction(cleanHistoryForPred);
+            let betName = (nextVal === config.leftVal) ? config.nameLeft : config.nameRight;
+            let badgeClass = getBadgeClass(nextVal);
+            predEl.innerHTML = `<span class="badge-bet-pill ${badgeClass}" style="font-size: 14px; padding: 4px 10px;">${betName}</span>`;
+            methodEl.innerText = getMethodName(cleanHistoryForPred);
+        }
+
+        let banner = document.getElementById('disciplineBanner');
+        if (isTargetReached) {
+            banner.style.borderColor = '#10b981';
+            banner.style.color = '#10b981';
+            banner.innerHTML = `🏆 ĐÃ ĐẠT MỤC TIÊU CHỐT LÃI (${netProfit}k)! HÃY BẤM "RESET LÃI PHIÊN VỀ 0" ĐỂ ĐÁNH TARGET MỚI!`;
+        } else if (isStopLossReached) {
+            banner.style.borderColor = '#ef4444';
+            banner.style.color = '#ef4444';
+            banner.innerHTML = `🛑 CHẠM NGƯỠNG CẮT LỖ (${netProfit}k)! BẢO TOÀN VỐN NGAY LẬP TỨC!`;
+        } else if (consecutiveLosses >= 3) {
+            banner.style.borderColor = '#8b5cf6';
+            banner.style.color = '#c084fc';
+            banner.innerHTML = `⚠️ CẢNH BÁO: ĐÃ THUA LIÊN TIẾP ${consecutiveLosses} VÁN! HÃY TÍCH CHỌN "ĐỢI (NGHỈ)" ĐỂ BỎ QUA VÁN NÀY!`;
+        } else {
+            banner.style.borderColor = 'var(--warning)';
+            banner.style.color = 'var(--warning)';
+            banner.innerHTML = `🛡️ Kỷ luật thép: Đúng, Đủ, Đều, thắng ít là thắng, còn hơn thua nhiều!`;
+        }
+
+        // Render Bảng Cầu Chính (Big Road - 6 Hàng)
+        const rows = 6, maxCols = 200;
+        const mainT = document.getElementById('mainTable');
+        mainT.innerHTML = '';
+        let grid = Array.from({ length: rows }, () => Array(maxCols).fill(null));
+        let curR = 0, curC = 0;
+        
+        let roadItems = hist.map(item => typeof item === 'object' ? item.val : item);
+        roadItems.forEach((char, idx) => {
+            if (idx > 0 && char !== roadItems[idx - 1]) { 
+                curC++; 
+                curR = 0; 
+            } else if (idx > 0) { 
+                if (curR + 1 < rows && grid[curR+1][curC] === null) {
+                    curR++; 
+                } else {
+                    curC++; 
+                }
+            }
+            if (curC < maxCols) grid[curR][curC] = char;
+        });
+
+        for (let r = 0; r < rows; r++) {
+            let tr = document.createElement('tr');
+            for (let c = 0; c <= Math.max(curC, 25); c++) {
+                let td = document.createElement('td');
+                if (grid[r][c]) {
+                    let span = document.createElement('span'); 
+                    let dotClass = grid[r][c] === config.leftVal ? config.dotLeft : config.dotRight;
+                    span.className = 'dot ' + dotClass; 
+                    span.textContent = grid[r][c];
+                    td.appendChild(span);
+                }
+                tr.appendChild(td);
+            }
+            mainT.appendChild(tr);
+        }
+
+        let containerMain = document.getElementById('containerMain');
+        if (containerMain) containerMain.scrollLeft = containerMain.scrollWidth;
+
+        // Render Bảng Cầu W/L (6 Hàng - W: Vàng, L: Đỏ)
+        const wlRoadT = document.getElementById('wlRoadTable');
+        wlRoadT.innerHTML = '';
+        let gridWL = Array.from({ length: rows }, () => Array(maxCols).fill(null));
+        let curR_wl = 0, curC_wl = 0;
+
+        wlRoadItems.forEach((char, idx) => {
+            if (idx > 0 && char !== wlRoadItems[idx - 1]) { 
+                curC_wl++; 
+                curR_wl = 0; 
+            } else if (idx > 0) { 
+                if (curR_wl + 1 < rows && gridWL[curR_wl+1][curC_wl] === null) {
+                    curR_wl++; 
+                } else {
+                    curC_wl++; 
+                }
+            }
+            if (curC_wl < maxCols) gridWL[curR_wl][curC_wl] = char;
+        });
+
+        for (let r = 0; r < rows; r++) {
+            let tr = document.createElement('tr');
+            for (let c = 0; c <= Math.max(curC_wl, 25); c++) {
+                let td = document.createElement('td');
+                if (gridWL[r][c]) {
+                    let span = document.createElement('span'); 
+                    span.className = 'dot ' + (gridWL[r][c] === 'W' ? 'dot-w' : 'dot-l'); 
+                    span.textContent = gridWL[r][c];
+                    td.appendChild(span);
+                }
+                tr.appendChild(td);
+            }
+            wlRoadT.appendChild(tr);
+        }
+
+        let containerWLRoad = document.getElementById('containerWLRoad');
+        if (containerWLRoad) containerWLRoad.scrollLeft = containerWLRoad.scrollWidth;
+
+        let total = wins + losses;
+        document.getElementById('statTotal').innerText = total;
+        document.getElementById('statWins').innerText = wins;
+        document.getElementById('statLosses').innerText = losses;
+
+        let wlTableBody = document.getElementById('wlTableBody');
+        if (hist.length === 0) {
+            wlTableBody.innerHTML = `<tr><td colspan="4" style="color: var(--text-muted);">Chưa có dữ liệu lịch sử...</td></tr>`;
+        } else {
+            wlTableBody.innerHTML = wlDetails.map(item => {
+                let actualColor = '';
+                if (currentGame === 'bacc' || currentGame === 'chanle1') {
+                    actualColor = item.actual === config.leftVal ? '#3b82f6' : '#ef4444';
+                } else if (currentGame === 'chanle2') {
+                    actualColor = item.actual === config.leftVal ? '#ef4444' : '#3b82f6';
+                } else if (currentGame === 'longho') {
+                    actualColor = item.actual === 'L' ? '#ef4444' : '#f59e0b';
+                } else {
+                    actualColor = item.actual === 'R' ? '#ef4444' : '#cbd5e1';
+                }
+
+                return `
+                <tr>
+                    <td>#${item.index}</td>
+                    <td style="font-weight:700; color: ${actualColor}">${item.actual}</td>
+                    <td style="color: var(--text-muted);">${item.pred}</td>
+                    <td>
+                        ${item.status.includes('W') ? '<span class="badge-w">WIN (W)' + (item.isWait ? ' - Đợi' : '') + '</span>' : 
+                          item.status.includes('L') ? '<span class="badge-l">LOSS (L)' + (item.isWait ? ' - Đợi' : '') + '</span>' : 
+                          '<span class="badge-wait">ĐỢI (Nghỉ ván)</span>'}
+                    </td>
+                </tr>
+            `}).join('');
+            wlTableBody.parentElement.parentElement.scrollTop = wlTableBody.parentElement.parentElement.scrollHeight;
+        }
+    }
+
+    switchGame(currentGame);
+</script>
+
+</body>
+</html>
