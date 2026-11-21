@@ -44,6 +44,87 @@
             color: var(--text-muted);
         }
 
+        /* Khung Hướng Dẫn Sử Dụng ở cuối trang (tích mở khi cần) */
+        .guide-card {
+            background: rgba(59, 130, 246, 0.08);
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            border-radius: 10px;
+            padding: 10px;
+            margin-top: 8px;
+            margin-bottom: 8px;
+        }
+        .guide-toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .guide-toggle-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #93c5fd;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .guide-toggle-label input {
+            width: 15px;
+            height: 15px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+        .guide-body {
+            display: none;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(59, 130, 246, 0.25);
+        }
+        .guide-body.open {
+            display: block;
+        }
+        .guide-steps {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-size: 12px;
+            line-height: 1.45;
+            color: var(--text-main);
+        }
+        .guide-step-num {
+            display: inline-block;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 800;
+            font-size: 11px;
+            padding: 1px 6px;
+            border-radius: 4px;
+            margin-right: 4px;
+        }
+        .guide-quick-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+        .guide-action-btn {
+            background: rgba(245, 158, 11, 0.18);
+            border: 1px solid var(--warning);
+            color: var(--warning);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .guide-action-btn.notice-btn {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: var(--primary);
+            color: #93c5fd;
+        }
+
         /* Thanh chọn Game dạng List Dropdown gọn gàng */
         .game-select-box {
             background: var(--card-bg);
@@ -428,7 +509,7 @@
     <!-- Popup Modal Thông Báo -->
     <div id="alertModal">
         <div class="modal-content">
-            <div class="modal-title">⏰ Nhắc Nhở Kỷ Luật</div>
+            <div class="modal-title" id="modalTitleText">⏰ Nhắc Nhở Kỷ Luật</div>
             <div class="modal-body" id="modalMessageText">Nội dung thông báo...</div>
             <button class="modal-btn" onclick="closeAlertModal()">Đã hiểu</button>
         </div>
@@ -562,12 +643,13 @@
                     <option value="1,2,5,11,23,48">Ct: 1, 2, 5, 11, 23, 48</option>
                     <option value="1,3,7,15,31,63">Ct: 1, 3, 7, 15, 31, 63</option>
                     <option value="fib">Fibonacci</option>
+                    <option value="custom">✏️ Nhập công thức lệnh tùy ý</option>
                 </select>
             </div>
         </div>
         <div class="qlv-input-group" style="margin-bottom: 6px;">
-            <label>Dãy Cược (Có thể xóa bớt cấp tùy ý)</label>
-            <input type="text" id="stepsInput" value="10,10,20,30,40,50,70,90,120,160,220,300,400,550,750" oninput="autoCalculateStopLoss()">
+            <label id="stepsInputLabel">Dãy Cược (Có thể xóa bớt cấp hoặc nhập công thức tùy ý)</label>
+            <input type="text" id="stepsInput" value="10,10,20,30,40,50,70,90,120,160,220,300,400,550,750" placeholder="Ví dụ: 1,2,4,8,16,32" oninput="onStepsManualInput()">
         </div>
         <div class="qlv-grid">
             <div class="qlv-input-group">
@@ -588,8 +670,33 @@
         </div>
     </div>
 
+    <!-- HƯỚNG DẪN SỬ DỤNG Ở CUỐI TRANG (TÍCH MỞ KHI CẦN) -->
+    <div class="guide-card">
+        <div class="guide-toggle-row">
+            <label class="guide-toggle-label">
+                <input type="checkbox" id="toggleGuideCheckbox" onchange="toggleGuidePanel()">
+                📖 Mở hướng dẫn sử dụng (tích để xem)
+            </label>
+        </div>
+        <div class="guide-body" id="guideBody">
+            <ul class="guide-steps">
+                <li><span class="guide-step-num">Bước 1</span> <strong>Đầu tiên:</strong> Mở tool.</li>
+                <li><span class="guide-step-num">Bước 2</span> <strong>Thứ hai:</strong> Chọn game cần chơi.</li>
+                <li><span class="guide-step-num">Bước 3</span> <strong>Thứ ba:</strong> Vuốt xuống phần quản lý vốn, chọn min sòng, chọn target nghỉ, chọn công thức vào tiền.</li>
+                <li><span class="guide-step-num">Bước 4</span> <strong>Thứ tư:</strong> Nhập kết quả theo bảng chính.</li>
+                <li><span class="guide-step-num">Bước 5</span> <strong>Thứ năm:</strong> Xem kỷ luật thép và xem thông báo.</li>
+                <li><span class="guide-step-num">Bước 6</span> <strong>Thứ sáu:</strong> Liên hệ FB: ghepsotunhien@gmail.com, Telegram :@sohoc_thanbi</li>
+            </ul>
+            <div class="guide-quick-actions">
+                <button type="button" class="guide-action-btn" onclick="viewSteelDiscipline()">🛡️ Xem kỷ luật thép</button>
+                <button type="button" class="guide-action-btn notice-btn" onclick="viewCurrentNotice()">🔔 Xem thông báo</button>
+            </div>
+        </div>
+    </div>
+
 <script>
     let currentGame = localStorage.getItem('bcrdt_current_game') || 'bacc';
+    let lastCau22AlertKey = "";
 
     const gameConfig = {
         'bacc': {
@@ -674,6 +781,16 @@
     let historyRolet = JSON.parse(localStorage.getItem('bcrdt_rolet_history')) || [];
     let profitOffsetRolet = parseFloat(localStorage.getItem('bcrdt_rolet_offset')) || 0;
 
+    function toggleGuidePanel() {
+        let checked = document.getElementById('toggleGuideCheckbox').checked;
+        let bodyEl = document.getElementById('guideBody');
+        if (checked) {
+            bodyEl.classList.add('open');
+        } else {
+            bodyEl.classList.remove('open');
+        }
+    }
+
     function getActiveHistory() {
         if (currentGame === 'bacc') return historyBacc;
         if (currentGame === 'longho') return historyLongHo;
@@ -712,7 +829,7 @@
 
     function autoCalculateStopLoss(shouldRender = true) {
         let stepsVal = document.getElementById('stepsInput').value;
-        let baseUnits = stepsVal.split(',').map(Number).filter(n => !isNaN(n));
+        let baseUnits = stepsVal.split(',').map(s => parseFloat(s.trim())).filter(n => !isNaN(n) && n > 0);
         let sumUnits = baseUnits.reduce((a, b) => a + b, 0);
         let minStake = parseFloat(document.getElementById('minStake').value) || 10;
         let preset = document.getElementById('stepPreset').value;
@@ -730,6 +847,24 @@
         }
     }
 
+    function onStepsManualInput() {
+        let stepsVal = document.getElementById('stepsInput').value.trim();
+        let presetSelect = document.getElementById('stepPreset');
+        let knownPresets = {
+            '10,10,20,30,40,50,70,90,120,160,220,300,400,550,750': 'bcr2win',
+            '1,2,5,11,23,48': '1,2,5,11,23,48',
+            '1,3,7,15,31,63': '1,3,7,15,31,63',
+            '1,1,2,3,5,8,13,21,34,55,89,144': 'fib'
+        };
+        if (knownPresets[stepsVal]) {
+            presetSelect.value = knownPresets[stepsVal];
+        } else {
+            presetSelect.value = 'custom';
+            localStorage.setItem('bcrdt_customSteps', stepsVal);
+        }
+        autoCalculateStopLoss(true);
+    }
+
     function selectStepPreset() {
         let val = document.getElementById('stepPreset').value;
         let stepsInput = document.getElementById('stepsInput');
@@ -741,6 +876,13 @@
             stepsInput.value = '1,3,7,15,31,63';
         } else if (val === 'fib') {
             stepsInput.value = '1,1,2,3,5,8,13,21,34,55,89,144';
+        } else if (val === 'custom') {
+            let savedCustom = localStorage.getItem('bcrdt_customSteps');
+            if (savedCustom) {
+                stepsInput.value = savedCustom;
+            }
+            stepsInput.focus();
+            stepsInput.select();
         }
         localStorage.setItem('bcrdt_stepPreset', val);
         autoCalculateStopLoss();
@@ -786,9 +928,20 @@
         }
     }
 
-    function showModal(message) {
+    function showModal(message, titleText = "⏰ Nhắc Nhở Kỷ Luật") {
+        document.getElementById('modalTitleText').innerText = titleText;
         document.getElementById('modalMessageText').innerText = message;
         document.getElementById('alertModal').style.display = 'flex';
+    }
+
+    function viewSteelDiscipline() {
+        let bannerText = document.getElementById('disciplineBanner').innerText;
+        showModal(bannerText, "🛡️ Kỷ Luật Thép");
+    }
+
+    function viewCurrentNotice() {
+        let idx = (currentMsgIdx - 1 + disciplineMessages.length) % disciplineMessages.length;
+        showModal(disciplineMessages[idx], "🔔 Thông Báo Kỷ Luật");
     }
 
     function closeAlertModal() {
@@ -797,9 +950,49 @@
 
     setInterval(() => {
         playAlertSound();
-        showModal(disciplineMessages[currentMsgIdx]);
+        showModal(disciplineMessages[currentMsgIdx], "⏰ Nhắc Nhở Kỷ Luật");
         currentMsgIdx = (currentMsgIdx + 1) % disciplineMessages.length;
     }, 120000);
+
+    // Kiểm tra cầu 22 (2 cột liên tiếp trên bảng cầu chính đều có đúng 2 ô: Xanh Xanh Đỏ Đỏ hoặc Đỏ Đỏ Xanh Xanh)
+    function checkMainRoadCau22(roadItems) {
+        if (!roadItems || roadItems.length < 4) {
+            return { isCau22: false, patternLabel: "" };
+        }
+
+        let runs = [];
+        for (let i = 0; i < roadItems.length; i++) {
+            let val = roadItems[i];
+            if (runs.length === 0 || runs[runs.length - 1].val !== val) {
+                runs.push({ val: val, count: 1 });
+            } else {
+                runs[runs.length - 1].count++;
+            }
+        }
+
+        if (runs.length >= 2) {
+            let prevRun = runs[runs.length - 2];
+            let lastRun = runs[runs.length - 1];
+            if (prevRun.count === 2 && lastRun.count === 2 && prevRun.val !== lastRun.val) {
+                let firstColor = prevRun.val === gameConfig[currentGame].leftVal ? "Xanh" : "Đỏ";
+                let secondColor = lastRun.val === gameConfig[currentGame].leftVal ? "Xanh" : "Đỏ";
+                if (currentGame === 'longho') {
+                    firstColor = prevRun.val === 'L' ? "Đỏ" : "Vàng";
+                    secondColor = lastRun.val === 'L' ? "Đỏ" : "Vàng";
+                } else if (currentGame === 'rolet') {
+                    firstColor = prevRun.val === 'R' ? "Đỏ" : "Đen";
+                    secondColor = lastRun.val === 'R' ? "Đỏ" : "Đen";
+                }
+                return {
+                    isCau22: true,
+                    patternLabel: `${firstColor} ${firstColor} ${secondColor} ${secondColor}`,
+                    key: `${currentGame}_${roadItems.length}_${prevRun.val}_${lastRun.val}`
+                };
+            }
+        }
+
+        return { isCau22: false, patternLabel: "" };
+    }
 
     function switchGame(gameKey) {
         currentGame = gameKey;
@@ -852,14 +1045,23 @@
         if (confirm("Xóa toàn bộ dữ liệu bàn chơi hiện tại?")) {
             setActiveHistory([]);
             setActiveOffset(0);
+            lastCau22AlertKey = "";
             localStorage.removeItem('bcrdt_' + currentGame + '_offset');
             saveAndRender();
         }
     }
 
+    function getParsedBaseUnits() {
+        let parsed = document.getElementById('stepsInput').value
+            .split(',')
+            .map(s => parseFloat(s.trim()))
+            .filter(n => !isNaN(n) && n > 0);
+        return parsed.length > 0 ? parsed : [1];
+    }
+
     function resetProfit() {
         let minStake = parseFloat(document.getElementById('minStake').value) || 10;
-        let baseUnits = document.getElementById('stepsInput').value.split(',').map(Number);
+        let baseUnits = getParsedBaseUnits();
         let is2Win = isBCR2Win();
         let unit = minStake / 10;
 
@@ -938,7 +1140,6 @@
         return last1 === last2 ? "Bắt Cầu Bệt" : "Bắt Cầu Đảo";
     }
 
-    // Hàm xác định style màu khối badge tương ứng với kết quả
     function getBadgeClass(val) {
         if (currentGame === 'bacc') {
             return val === 'P' ? 'bg-player' : 'bg-banker';
@@ -969,6 +1170,9 @@
         localStorage.setItem('bcrdt_stopLoss', document.getElementById('stopLoss').value);
         localStorage.setItem('bcrdt_stepsInput', document.getElementById('stepsInput').value);
         localStorage.setItem('bcrdt_stepPreset', document.getElementById('stepPreset').value);
+        if (document.getElementById('stepPreset').value === 'custom') {
+            localStorage.setItem('bcrdt_customSteps', document.getElementById('stepsInput').value);
+        }
 
         let config = gameConfig[currentGame];
         let wins = 0;
@@ -1012,7 +1216,7 @@
         let minStake = parseFloat(document.getElementById('minStake').value) || 10;
         let targetProfit = parseFloat(document.getElementById('targetProfit').value) || 150;
         let stopLoss = parseFloat(document.getElementById('stopLoss').value) || 1200;
-        let baseUnits = document.getElementById('stepsInput').value.split(',').map(Number);
+        let baseUnits = getParsedBaseUnits();
         let is2Win = isBCR2Win();
         let unit = minStake / 10;
 
@@ -1063,6 +1267,16 @@
             if (el) el.disabled = isLocked;
         });
 
+        let roadItems = hist.map(item => typeof item === 'object' ? item.val : item);
+        let cau22Info = checkMainRoadCau22(roadItems);
+
+        if (cau22Info.isCau22 && cau22Info.key !== lastCau22AlertKey && !isLocked) {
+            lastCau22AlertKey = cau22Info.key;
+            playAlertSound();
+        } else if (!cau22Info.isCau22) {
+            lastCau22AlertKey = "";
+        }
+
         let nextHandNum = hist.length + 1;
         let guideTitleEl = document.getElementById('currentHandTitle');
         let guideContentEl = document.getElementById('currentBetInstruction');
@@ -1088,11 +1302,15 @@
                 let currentStakeMoney = is2Win ? (subStep === 0 ? curBase : curBase * 2) : curBase;
                 let stepInfoStr = is2Win ? `Cấp ${currentIndex + 1} (${subStep === 0 ? 'Tay 1' : 'Tay 2 Win Gấp'})` : `B${currentIndex + 1}`;
                 
-                let extraWarning = "";
-                if (consecutiveLosses >= 3) {
-                    extraWarning = `<br><span class="badge-bet-pill bg-wait" style="font-size:12px; margin-top:4px;">⚠️ THUA 3 TAY LIÊN TIẾP -> KHUYẾN NGHỊ ĐỢI (NGHỈ)!</span>`;
-                    playAlertSound();
+                let warnings = [];
+                if (cau22Info.isCau22) {
+                    warnings.push(`<span class="badge-bet-pill bg-wait" style="font-size:12px; margin-top:4px;">⏸️ CẢNH BÁO CẦU 22 (${cau22Info.patternLabel}) -> NÊN ĐỢI Hoặc Đổi Bàn!</span>`);
                 }
+                if (consecutiveLosses >= 3) {
+                    warnings.push(`<span class="badge-bet-pill bg-wait" style="font-size:12px; margin-top:4px;">⚠️ THUA 3 TAY LIÊN TIẾP -> KHUYẾN NGHỊ ĐỢI (NGHỈ)!</span>`);
+                    if (!cau22Info.isCau22) playAlertSound();
+                }
+                let extraWarning = warnings.length > 0 ? `<br>${warnings.join('<br>')}` : "";
 
                 guideContentEl.innerHTML = `Cược ngay: <span class="badge-bet-pill ${badgeClass}">${betName}</span><br>Bước: <span style="color: var(--warning);">${stepInfoStr}</span> — Tiền cược: <span style="color: var(--success); font-size: 17px; font-weight: 800;">${currentStakeMoney}k</span>${extraWarning}`;
             }
@@ -1121,6 +1339,10 @@
             banner.style.borderColor = '#ef4444';
             banner.style.color = '#ef4444';
             banner.innerHTML = `🛑 CHẠM NGƯỠNG CẮT LỖ (${netProfit}k)! BẢO TOÀN VỐN NGAY LẬP TỨC!`;
+        } else if (cau22Info.isCau22) {
+            banner.style.borderColor = '#8b5cf6';
+            banner.style.color = '#c084fc';
+            banner.innerHTML = `⏸️ CẢNH BÁO CẦU 22 (${cau22Info.patternLabel}) TRÊN BẢNG CHÍNH! HÃY TÍCH CHỌN "ĐỢI (NGHỈ)"!`;
         } else if (consecutiveLosses >= 3) {
             banner.style.borderColor = '#8b5cf6';
             banner.style.color = '#c084fc';
@@ -1138,7 +1360,6 @@
         let grid = Array.from({ length: rows }, () => Array(maxCols).fill(null));
         let curR = 0, curC = 0;
         
-        let roadItems = hist.map(item => typeof item === 'object' ? item.val : item);
         roadItems.forEach((char, idx) => {
             if (idx > 0 && char !== roadItems[idx - 1]) { 
                 curC++; 
