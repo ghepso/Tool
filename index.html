@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Multi-Game Tracker & QLV Kỷ Luật</title>
+    <title>Multi-Game Tracker & Kỷ Luật 21 Ngày</title>
     <style>
         :root {
             --bg-color: #0f172a;
@@ -44,14 +44,14 @@
             color: var(--text-muted);
         }
 
-        /* Khung Hướng Dẫn Sử Dụng ở cuối trang (tích mở khi cần) */
+        /* Khung Hướng Dẫn Sử Dụng của phần Game (tích mở khi cần) */
         .guide-card {
             background: rgba(59, 130, 246, 0.08);
             border: 1px solid rgba(59, 130, 246, 0.35);
             border-radius: 10px;
             padding: 10px;
             margin-top: 8px;
-            margin-bottom: 8px;
+            margin-bottom: 12px;
         }
         .guide-toggle-row {
             display: flex;
@@ -196,7 +196,7 @@
             cursor: pointer;
         }
 
-        button {
+        .game-zone button {
             padding: 10px 6px;
             font-size: 13px;
             font-weight: 700;
@@ -206,14 +206,14 @@
             color: white;
             transition: opacity 0.2s;
         }
-        button:active { opacity: 0.8; }
-        button:disabled { opacity: 0.4; cursor: not-allowed; }
+        .game-zone button:active { opacity: 0.8; }
+        .game-zone button:disabled { opacity: 0.4; cursor: not-allowed; }
         
         /* Màu nút bấm */
-        .btn-banker, .btn-long { background-color: #ef4444; } /* Đỏ */
-        .btn-player { background-color: #3b82f6; } /* Xanh dương */
-        .btn-tiger { background-color: #f59e0b; color: #000; } /* Vàng */
-        .btn-black { background-color: #334155; border: 1px solid #64748b; color: #f8fafc; } /* Đen */
+        .btn-banker, .btn-long { background-color: #ef4444; }
+        .btn-player { background-color: #3b82f6; }
+        .btn-tiger { background-color: #f59e0b; color: #000; }
+        .btn-black { background-color: #334155; border: 1px solid #64748b; color: #f8fafc; }
         
         .btn-undo { background-color: #64748b; font-size: 12px; }
         .btn-clear { background-color: #475569; font-size: 12px; }
@@ -374,11 +374,11 @@
             padding: 4px;
             scroll-behavior: smooth;
         }
-        table {
+        .game-zone table {
             border-collapse: collapse;
             table-layout: fixed;
         }
-        td {
+        .game-zone td {
             width: 26px;
             height: 26px;
             text-align: center;
@@ -399,12 +399,12 @@
             font-size: 11px;
             font-weight: bold;
         }
-        .dot-b, .dot-long { background-color: #ef4444; } /* Đỏ */
-        .dot-p { background-color: #3b82f6; } /* Xanh dương */
-        .dot-tiger { background-color: #f59e0b; color: #000; } /* Vàng */
-        .dot-black { background-color: #334155; color: #fff; border: 1px solid #64748b; } /* Đen */
-        .dot-w { background-color: #f59e0b; color: #000; font-weight: bold; } /* Vàng cho Win */
-        .dot-l { background-color: #ef4444; color: #fff; font-weight: bold; } /* Đỏ cho Loss */
+        .dot-b, .dot-long { background-color: #ef4444; }
+        .dot-p { background-color: #3b82f6; }
+        .dot-tiger { background-color: #f59e0b; color: #000; }
+        .dot-black { background-color: #334155; color: #fff; border: 1px solid #64748b; }
+        .dot-w { background-color: #f59e0b; color: #000; font-weight: bold; }
+        .dot-l { background-color: #ef4444; color: #fff; font-weight: bold; }
 
         /* Summary Stats Table */
         .stats-table {
@@ -502,10 +502,803 @@
             width: 100%;
             cursor: pointer;
         }
+
+        /* =========================================================
+           PHẦN KỶ LUẬT 21 NGÀY (ĐẶT Ở DƯỚI, NỀN SÁNG TÁCH BIỆT)
+           ========================================================= */
+        .kl21-zone, .kl21-zone[data-theme="blue"] {
+            --kl-bg: #f4f7fb;
+            --kl-surface: #ffffff;
+            --kl-surface-2: #f8fafc;
+            --kl-hero-grad: linear-gradient(160deg, #ffffff 0%, #eef5ff 100%);
+            --kl-ink: #0f172a;
+            --kl-ink-2: #475569;
+            --kl-muted: #64748b;
+            --kl-line: #e2e8f0;
+            --kl-brand: #155eef;
+            --kl-brand-soft: #eef4ff;
+            --kl-brand-line: #c7d7fe;
+            --kl-kara-bg: #fef08a;
+            --kl-kara-line: #eab308;
+            --kl-kara-ink: #713f12;
+            --kl-ok: #15803d;
+            --kl-ok-bg: #dcfce7;
+            --kl-ok-line: #86efac;
+            --kl-warn: #b45309;
+            --kl-warn-bg: #fef3c7;
+            --kl-bad: #b91c1c;
+            --kl-bad-bg: #fee2e2;
+            --kl-bad-line: #fca5a5;
+            --kl-radius: 16px;
+        }
+
+        .kl21-zone[data-theme="warm"] {
+            --kl-bg: #fbf8f1;
+            --kl-surface: #fffdf9;
+            --kl-surface-2: #f7f2e7;
+            --kl-hero-grad: linear-gradient(160deg, #fffdf9 0%, #fef3c7 100%);
+            --kl-ink: #292524;
+            --kl-ink-2: #57534e;
+            --kl-muted: #78716c;
+            --kl-line: #e7e0d2;
+            --kl-brand: #b45309;
+            --kl-brand-soft: #fef3c7;
+            --kl-brand-line: #fde68a;
+            --kl-kara-bg: #fde047;
+            --kl-kara-line: #d97706;
+            --kl-kara-ink: #451a03;
+        }
+
+        .kl21-zone[data-theme="jade"] {
+            --kl-bg: #f2f9f6;
+            --kl-surface: #ffffff;
+            --kl-surface-2: #f4fbf8;
+            --kl-hero-grad: linear-gradient(160deg, #ffffff 0%, #dcfce7 100%);
+            --kl-ink: #0f2922;
+            --kl-ink-2: #3b5950;
+            --kl-muted: #5c7a70;
+            --kl-line: #d5ebe2;
+            --kl-brand: #0f766e;
+            --kl-brand-soft: #ccfbf1;
+            --kl-brand-line: #99f6e4;
+            --kl-kara-bg: #bbf7d0;
+            --kl-kara-line: #16a34a;
+            --kl-kara-ink: #052e16;
+        }
+
+        .kl21-zone {
+            margin-top: 16px;
+            padding: 12px;
+            background: var(--kl-bg);
+            color: var(--kl-ink);
+            border: 2px solid var(--kl-brand-line);
+            border-radius: 18px;
+            line-height: 1.5;
+        }
+
+        .kl21-hero {
+            background: var(--kl-hero-grad);
+            border: 1px solid var(--kl-line);
+            border-radius: var(--kl-radius);
+            padding: 14px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+        }
+
+        .kl21-hero-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .kl21-hero-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--kl-ink);
+        }
+
+        .kl21-hero-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .kl21-theme-dots {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--kl-surface);
+            border: 1px solid var(--kl-line);
+            padding: 3px 6px;
+            border-radius: 999px;
+        }
+
+        .kl21-t-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(15, 23, 42, 0.2);
+            padding: 0;
+            cursor: pointer;
+        }
+
+        .kl21-t-dot.active {
+            outline: 2px solid var(--kl-brand);
+            outline-offset: 1px;
+        }
+
+        .kl21-pill-cycle {
+            background: var(--kl-brand);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .kl21-mantra {
+            margin-top: 10px;
+            padding: 9px 12px;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 11px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #92400e;
+        }
+
+        .kl21-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 7px;
+            margin-top: 12px;
+        }
+
+        .kl21-kpi {
+            background: var(--kl-surface);
+            border: 1px solid var(--kl-line);
+            border-radius: 12px;
+            padding: 9px 5px;
+            text-align: center;
+        }
+
+        .kl21-kpi-num {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--kl-brand);
+        }
+
+        .kl21-kpi-num.pos { color: var(--kl-ok); }
+        .kl21-kpi-num.neg { color: var(--kl-bad); }
+
+        .kl21-kpi-label {
+            font-size: 10px;
+            color: var(--kl-muted);
+            margin-top: 2px;
+            font-weight: 600;
+        }
+
+        .kl21-meter {
+            margin-top: 11px;
+            height: 7px;
+            background: var(--kl-line);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .kl21-meter-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--kl-brand), #16a34a);
+            transition: width 0.25s ease;
+        }
+
+        .kl21-card {
+            background: var(--kl-surface);
+            border: 1px solid var(--kl-line);
+            border-radius: var(--kl-radius);
+            padding: 13px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+        }
+
+        .kl21-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .kl21-card-title {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--kl-ink);
+        }
+
+        .kl21-card-sub {
+            font-size: 11px;
+            color: var(--kl-muted);
+            font-weight: 600;
+        }
+
+        .kl21-day-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: var(--kl-surface-2);
+            border: 1px solid var(--kl-line);
+            border-radius: 12px;
+            padding: 8px 10px;
+            margin-bottom: 12px;
+        }
+
+        .kl21-day-bar strong {
+            display: block;
+            font-size: 15px;
+            text-align: center;
+            color: var(--kl-ink);
+        }
+
+        .kl21-day-bar small {
+            display: block;
+            font-size: 11px;
+            color: var(--kl-muted);
+            text-align: center;
+        }
+
+        .kl21-ritual-box {
+            background: var(--kl-brand-soft);
+            border: 1px solid var(--kl-brand-line);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+        }
+
+        .kl21-ritual-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .kl21-ritual-clock {
+            font-size: 22px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            color: var(--kl-ink);
+        }
+
+        .kl21-ritual-controls {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .kl21-zone button, .kl21-zone select, .kl21-zone input, .kl21-zone textarea {
+            font-family: inherit;
+            border-radius: 9px;
+            border: 1px solid var(--kl-line);
+            font-size: 13px;
+            color: var(--kl-ink);
+            background: var(--kl-surface);
+        }
+
+        .kl21-zone select, .kl21-zone input[type="text"], .kl21-zone textarea {
+            padding: 7px 9px;
+        }
+
+        .kl21-zone button {
+            padding: 7px 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .kl21-btn-primary {
+            background: var(--kl-brand) !important;
+            border-color: var(--kl-brand) !important;
+            color: #fff !important;
+        }
+
+        .kl21-btn-speak {
+            background: #0f766e !important;
+            border-color: #0f766e !important;
+            color: #fff !important;
+        }
+
+        .kl21-btn-soft {
+            background: var(--kl-surface-2) !important;
+            border-color: var(--kl-line) !important;
+            color: var(--kl-ink) !important;
+        }
+
+        .kl21-btn-danger {
+            background: var(--kl-bad-bg) !important;
+            border-color: var(--kl-bad-line) !important;
+            color: var(--kl-bad) !important;
+        }
+
+        .kl21-btn-xs {
+            padding: 4px 8px !important;
+            font-size: 11px !important;
+            border-radius: 7px !important;
+        }
+
+        .kl21-rule-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 9px 10px;
+            border: 1px solid var(--kl-line);
+            border-radius: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            background: var(--kl-surface);
+            transition: all 0.15s ease;
+        }
+
+        .kl21-rule-item.done {
+            background: #f0fdf4;
+            border-color: var(--kl-ok-line);
+        }
+
+        .kl21-rule-item input[type="checkbox"] {
+            width: 19px;
+            height: 19px;
+            margin-top: 2px;
+            accent-color: #16a34a;
+            flex-shrink: 0;
+        }
+
+        .kl21-rule-name {
+            display: block;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--kl-ink);
+        }
+
+        .kl21-rule-desc {
+            display: block;
+            font-size: 11.5px;
+            color: var(--kl-muted);
+        }
+
+        .kl21-score-panel.hidden {
+            display: none;
+        }
+
+        .kl21-cfg-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            background: var(--kl-surface-2);
+            border: 1px solid var(--kl-line);
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+        .kl21-cfg-grid label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--kl-ink-2);
+            margin-bottom: 4px;
+        }
+
+        .kl21-cfg-grid input {
+            width: 100%;
+            font-weight: 800;
+        }
+
+        .kl21-session-card {
+            border: 1px solid var(--kl-line);
+            border-radius: 13px;
+            padding: 11px;
+            margin-bottom: 11px;
+            background: var(--kl-surface);
+        }
+
+        .kl21-session-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding-bottom: 8px;
+            margin-bottom: 8px;
+            border-bottom: 1px solid var(--kl-line);
+        }
+
+        .kl21-session-title strong {
+            display: block;
+            font-size: 14px;
+            color: var(--kl-ink);
+        }
+
+        .kl21-session-title span {
+            display: block;
+            font-size: 11px;
+            color: var(--kl-muted);
+        }
+
+        .kl21-session-count-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--kl-ink-2);
+        }
+
+        .kl21-session-count-wrap select {
+            padding: 4px 7px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .kl21-sub-shift-row {
+            background: var(--kl-surface-2);
+            border: 1px solid var(--kl-line);
+            border-radius: 10px;
+            padding: 8px;
+            margin-bottom: 7px;
+        }
+
+        .kl21-sub-shift-top {
+            display: grid;
+            grid-template-columns: 58px 1fr 90px;
+            gap: 7px;
+            align-items: center;
+        }
+
+        .kl21-sub-shift-lbl {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--kl-ink);
+        }
+
+        .kl21-shift-num {
+            width: 100%;
+            text-align: right;
+            font-weight: 800;
+            padding: 6px 8px;
+        }
+
+        .kl21-shift-tag {
+            text-align: center;
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 4px;
+            border-radius: 7px;
+            background: var(--kl-surface);
+            color: var(--kl-muted);
+            border: 1px solid var(--kl-line);
+        }
+
+        .kl21-shift-tag.ok { background: var(--kl-ok-bg); color: var(--kl-ok); border-color: var(--kl-ok-line); }
+        .kl21-shift-tag.warn { background: var(--kl-warn-bg); color: var(--kl-warn); border-color: #fde68a; }
+        .kl21-shift-tag.bad { background: var(--kl-bad-bg); color: var(--kl-bad); border-color: var(--kl-bad-line); }
+
+        .kl21-shift-quick {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px dashed var(--kl-line);
+            flex-wrap: wrap;
+        }
+
+        .kl21-shift-alert {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--kl-ink-2);
+        }
+
+        .kl21-shift-btns {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .kl21-session-subtotal {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--kl-surface-2);
+            border: 1px solid var(--kl-line);
+            border-radius: 9px;
+            padding: 7px 10px;
+            margin-top: 4px;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--kl-ink);
+        }
+
+        .kl21-shift-chant-box {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid var(--kl-line);
+        }
+
+        .kl21-shift-chant-controls {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .kl21-shift-chant-controls select {
+            flex: 1;
+            min-width: 140px;
+            font-size: 12px;
+            padding: 5px 7px;
+            font-weight: 600;
+        }
+
+        .kl21-kara-box {
+            margin-top: 7px;
+            background: var(--kl-surface-2);
+            border: 1px solid var(--kl-line);
+            border-radius: 10px;
+            padding: 8px 9px;
+            max-height: 155px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        .kl21-kara-line {
+            padding: 4px 7px;
+            margin-bottom: 3px;
+            border-radius: 7px;
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--kl-ink-2);
+            border-left: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+
+        .kl21-kara-line:hover {
+            background: rgba(15, 23, 42, 0.04);
+        }
+
+        .kl21-kara-line:last-child {
+            margin-bottom: 0;
+        }
+
+        .kl21-kara-line.spoken {
+            color: var(--kl-ink);
+            opacity: 0.78;
+        }
+
+        .kl21-kara-line.active {
+            background: var(--kl-kara-bg);
+            color: var(--kl-kara-ink);
+            font-weight: 700;
+            border-left-color: var(--kl-kara-line);
+            transform: translateX(2px);
+        }
+
+        .kl21-shift-chant-edit {
+            display: none;
+            margin-top: 7px;
+        }
+
+        .kl21-shift-chant-edit textarea {
+            width: 100%;
+            min-height: 92px;
+            font-size: 12px;
+            line-height: 1.45;
+            margin-bottom: 5px;
+        }
+
+        .kl21-day-summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--kl-brand-soft);
+            border: 1px solid var(--kl-brand-line);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-top: 8px;
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--kl-ink);
+        }
+
+        .kl21-note-box {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .kl21-note-box input {
+            flex: 1;
+        }
+
+        .kl21-day-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .kl21-week-block {
+            margin-bottom: 10px;
+        }
+
+        .kl21-week-title {
+            font-size: 11.5px;
+            font-weight: 800;
+            color: var(--kl-ink-2);
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .kl21-week-row {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+        }
+
+        .kl21-cell {
+            aspect-ratio: 1 / 1;
+            border-radius: 10px;
+            border: 1px solid var(--kl-line);
+            background: var(--kl-surface-2);
+            color: var(--kl-ink);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            padding: 2px;
+        }
+
+        .kl21-cell.selected {
+            outline: 2px solid var(--kl-brand);
+            outline-offset: 1px;
+        }
+
+        .kl21-cell.ok { background: var(--kl-ok-bg); border-color: #4ade80; color: #14532d; }
+        .kl21-cell.warn { background: var(--kl-warn-bg); border-color: #fbbf24; color: #78350f; }
+        .kl21-cell.bad { background: var(--kl-bad-bg); border-color: #f87171; color: #7f1d1d; }
+
+        .kl21-cell small {
+            font-size: 9px;
+            font-weight: 700;
+            margin-top: 1px;
+        }
+
+        .kl21-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 11px;
+            color: var(--kl-muted);
+            margin-top: 4px;
+        }
+
+        .kl21-swatch {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            margin-right: 4px;
+            vertical-align: middle;
+        }
+
+        .kl21-tool-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 12px;
+        }
+
+        .kl21-profile-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .kl21-profile-row label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--kl-ink-2);
+            margin-bottom: 4px;
+        }
+
+        .kl21-profile-row input, .kl21-profile-row select {
+            width: 100%;
+        }
+
+        .kl21-env-bar {
+            margin-top: 8px;
+            padding: 7px 10px;
+            border-radius: 9px;
+            background: var(--kl-surface-2);
+            border: 1px dashed var(--kl-line);
+            font-size: 11px;
+            color: var(--kl-ink-2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .kl21-drawer {
+            display: none;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--kl-line);
+        }
+
+        .kl21-drawer textarea {
+            width: 100%;
+            height: 84px;
+            font-size: 11px;
+            margin-bottom: 6px;
+        }
+
+        details.kl21-guide-box {
+            background: var(--kl-surface);
+            border: 1px solid var(--kl-line);
+            border-radius: var(--kl-radius);
+            padding: 12px 14px;
+        }
+
+        details.kl21-guide-box summary {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--kl-ink);
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .kl21-guide-content {
+            margin-top: 10px;
+            font-size: 12.5px;
+            color: var(--kl-ink-2);
+        }
+
+        .kl21-guide-content ul {
+            margin: 6px 0 10px 18px;
+            padding: 0;
+        }
+
+        .kl21-guide-content li {
+            margin-bottom: 5px;
+        }
+
+        .kl21-guide-contact {
+            padding-top: 8px;
+            border-top: 1px dashed var(--kl-line);
+            font-size: 11.5px;
+            color: var(--kl-muted);
+        }
     </style>
 </head>
 <body>
-
+<div class="game-zone">
     <!-- Popup Modal Thông Báo -->
     <div id="alertModal">
         <div class="modal-content">
@@ -670,12 +1463,12 @@
         </div>
     </div>
 
-    <!-- HƯỚNG DẪN SỬ DỤNG Ở CUỐI TRANG (TÍCH MỞ KHI CẦN) -->
+    <!-- HƯỚNG DẪN SỬ DỤNG CỦA PHẦN GAME (TÍCH MỞ KHI CẦN) -->
     <div class="guide-card">
         <div class="guide-toggle-row">
             <label class="guide-toggle-label">
                 <input type="checkbox" id="toggleGuideCheckbox" onchange="toggleGuidePanel()">
-                📖 Mở hướng dẫn sử dụng (tích để xem)
+                📖 Mở hướng dẫn sử dụng Game & QLV (tích để xem)
             </label>
         </div>
         <div class="guide-body" id="guideBody">
@@ -693,8 +1486,214 @@
             </div>
         </div>
     </div>
+</div>
+
+<!-- =========================================================
+     PHẦN KỶ LUẬT 21 NGÀY (NẰM NGAY PHÍA DƯỚI KHUNG GAME)
+     ========================================================= -->
+<div class="kl21-zone" id="kl21Zone" data-theme="blue">
+    <header class="kl21-hero">
+        <div class="kl21-hero-top">
+            <h2 class="kl21-hero-title">Kỷ Luật 21 Ngày</h2>
+            <div class="kl21-hero-right">
+                <div class="kl21-theme-dots" title="Đổi tông nền sáng">
+                    <button type="button" class="kl21-t-dot" id="kl_th_blue" style="background:#dbeafe;" onclick="klSetTheme('blue')" title="Sáng Xanh"></button>
+                    <button type="button" class="kl21-t-dot" id="kl_th_warm" style="background:#fef3c7;" onclick="klSetTheme('warm')" title="Kem Ấm"></button>
+                    <button type="button" class="kl21-t-dot" id="kl_th_jade" style="background:#ccfbf1;" onclick="klSetTheme('jade')" title="Ngọc Tĩnh"></button>
+                </div>
+                <span class="kl21-pill-cycle" id="klCycleBadge">Chu kỳ #1</span>
+            </div>
+        </div>
+        <div class="kl21-mantra" id="klMantraBox">"Đúng – Đủ – Đều: Thắng ít là thắng, còn hơn thua nhiều."</div>
+
+        <div class="kl21-kpi-grid">
+            <div class="kl21-kpi">
+                <div class="kl21-kpi-num" id="klKpiDone">0/21</div>
+                <div class="kl21-kpi-label">Ngày chuẩn</div>
+            </div>
+            <div class="kl21-kpi">
+                <div class="kl21-kpi-num" id="klKpiStreak">0</div>
+                <div class="kl21-kpi-label">Chuỗi đều</div>
+            </div>
+            <div class="kl21-kpi">
+                <div class="kl21-kpi-num" id="klKpiMorning">0</div>
+                <div class="kl21-kpi-label">Sáng kinh</div>
+            </div>
+            <div class="kl21-kpi">
+                <div class="kl21-kpi-num" id="klKpiSum">0</div>
+                <div class="kl21-kpi-label">Tổng 21 ngày</div>
+            </div>
+        </div>
+
+        <div class="kl21-meter">
+            <div class="kl21-meter-fill" id="klMeterFill"></div>
+        </div>
+    </header>
+
+    <!-- Daily Ritual & 4 Rules -->
+    <section class="kl21-card">
+        <div class="kl21-day-bar">
+            <button type="button" class="kl21-btn-soft" onclick="klStepDay(-1)">◀ Trước</button>
+            <div>
+                <strong id="klDayHeading">Ngày 1 / 21</strong>
+                <small id="klDaySub">Chưa ghi nhận giờ đọc kinh sáng</small>
+            </div>
+            <button type="button" class="kl21-btn-soft" onclick="klStepDay(1)">Sau ▶</button>
+        </div>
+
+        <div class="kl21-ritual-box">
+            <div class="kl21-ritual-top">
+                <div>
+                    <div style="font-size:11px;font-weight:700;color:var(--kl-ink-2);">Đồng hồ tĩnh tâm buổi sáng</div>
+                    <div class="kl21-ritual-clock" id="klClockView">10:00</div>
+                </div>
+                <div class="kl21-ritual-controls">
+                    <select id="klClockMins" onchange="klResetClock()">
+                        <option value="5">5p</option>
+                        <option value="10" selected>10p</option>
+                        <option value="15">15p</option>
+                        <option value="20">20p</option>
+                    </select>
+                    <button type="button" class="kl21-btn-primary" id="klClockStartBtn" onclick="klToggleClock()">Bắt đầu</button>
+                    <button type="button" class="kl21-btn-soft" onclick="klResetClock()">Đặt lại</button>
+                    <select id="klGlobalRateSelect" title="Tốc độ loa" onchange="klChangeSpeechRate(this.value)">
+                        <option value="0.8">Loa 0.8x</option>
+                        <option value="0.95" selected>Loa 0.95x</option>
+                        <option value="1.1">Loa 1.1x</option>
+                    </select>
+                    <button type="button" class="kl21-btn-soft" onclick="stopKl21Speak()">Tắt loa</button>
+                </div>
+            </div>
+            <div style="margin-top:6px;font-size:11px;color:var(--kl-ink-2);display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span id="klLoaStatus">Chạm vào dòng bất kỳ trong khung karaoke để loa đọc ngay từ dòng đó</span>
+                <button type="button" class="kl21-btn-soft kl21-btn-xs" onclick="klMarkMorningDoneNow()">Xác nhận xong sáng</button>
+            </div>
+        </div>
+
+        <div id="klRulesList"></div>
+    </section>
+
+    <!-- Sessions (Morning / Noon / Evening) with 1..5 Sub-shifts + Karaoke -->
+    <section class="kl21-card">
+        <div class="kl21-card-head">
+            <h3 class="kl21-card-title">Sáng – Trưa – Tối & Ca nhỏ (Ngày <span id="klShiftDayNo">1</span>)</h3>
+            <div style="display:flex;align-items:center;gap:6px;">
+                <button type="button" class="kl21-btn-soft kl21-btn-xs" id="klToggleScoreBtn" onclick="klToggleScorePanel()">Ẩn/Hiện điểm ca</button>
+            </div>
+        </div>
+
+        <div class="kl21-score-panel" id="klScorePanel">
+            <div class="kl21-cfg-grid">
+                <div>
+                    <label>Target chuẩn mỗi ca (+)</label>
+                    <input type="text" inputmode="decimal" id="klCfgTarget" value="100" oninput="klUpdateConfig()">
+                </div>
+                <div>
+                    <label>Giới hạn chốt âm (-)</label>
+                    <input type="text" inputmode="decimal" id="klCfgStop" value="500" oninput="klUpdateConfig()">
+                </div>
+            </div>
+        </div>
+
+        <div id="klSessionsContainer"></div>
+
+        <div class="kl21-score-panel" id="klScoreSummaryPanel">
+            <div class="kl21-day-summary">
+                <span>Tổng kết Ngày <span id="klSumDayNo">1</span>:</span>
+                <span id="klSumDayVal">0 / Mục tiêu 900</span>
+            </div>
+        </div>
+
+        <div class="kl21-note-box">
+            <input type="text" id="klDayNoteInput" placeholder="Ghi chú ngắn trong ngày (tâm trạng, mốc dừng ca, bài học)..." oninput="klUpdateNote()">
+        </div>
+
+        <div class="kl21-day-actions">
+            <button type="button" class="kl21-btn-danger" onclick="klFlagBadDay()">Đánh dấu phạm quy (Đỏ)</button>
+            <button type="button" class="kl21-btn-soft" onclick="klResetSelectedDay()">Xóa dữ liệu ngày này</button>
+        </div>
+    </section>
+
+    <!-- 21-Day Map -->
+    <section class="kl21-card">
+        <div class="kl21-card-head">
+            <h3 class="kl21-card-title">Bản đồ 21 ngày</h3>
+            <span class="kl21-card-sub">Chạm ô để chọn ngày</span>
+        </div>
+
+        <div id="klWeeksContainer"></div>
+
+        <div class="kl21-legend">
+            <span><i class="kl21-swatch" style="background:#4ade80;"></i>Đạt chuẩn</span>
+            <span><i class="kl21-swatch" style="background:#fbbf24;"></i>Chưa đủ</span>
+            <span><i class="kl21-swatch" style="background:#f87171;"></i>Phạm quy</span>
+            <span><i class="kl21-swatch" style="background:#e2e8f0;"></i>Trống</span>
+        </div>
+
+        <div class="kl21-tool-row">
+            <button type="button" class="kl21-btn-soft" onclick="klCopyReport()">Sao chép báo cáo</button>
+            <button type="button" class="kl21-btn-soft" onclick="klToggleDrawer('klBackupDrawer')">Sao lưu / Khôi phục</button>
+            <button type="button" class="kl21-btn-soft" onclick="klToggleDrawer('klProfileDrawer')">Dấu sâu & Lưu trữ</button>
+            <button type="button" class="kl21-btn-danger" onclick="klNewCycle()">Chu kỳ 21 ngày mới</button>
+        </div>
+
+        <div class="kl21-drawer" id="klBackupDrawer">
+            <textarea id="klJsonBox" placeholder="Dán mã JSON để khôi phục chuỗi 21 ngày của bạn..."></textarea>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="kl21-btn-primary" onclick="klExportJson()">Lấy mã JSON hiện tại</button>
+                <button type="button" class="kl21-btn-soft" onclick="klImportJson()">Khôi phục từ JSON</button>
+            </div>
+        </div>
+
+        <div class="kl21-drawer" id="klProfileDrawer">
+            <div class="kl21-profile-row">
+                <div>
+                    <label>Dấu sâu / Mã hồ sơ riêng</label>
+                    <input type="text" id="klProfileInput" onchange="klSwitchProfile()">
+                </div>
+                <div>
+                    <label>Chế độ lưu dữ liệu</label>
+                    <select id="klModeSelect" onchange="klSwitchMode()">
+                        <option value="auto">Tự động (TG Cloud + Máy)</option>
+                        <option value="local">Chỉ lưu trên máy này</option>
+                        <option value="session">Tạm thời (Không lưu lâu dài)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="kl21-env-bar">
+                <span id="klEnvStatus">Đang khởi tạo...</span>
+                <button type="button" class="kl21-btn-soft kl21-btn-xs" onclick="klNewDeviceProfile()">Đổi mã máy mới</button>
+            </div>
+            <div style="margin-top:6px;font-size:11px;color:var(--kl-muted);">
+                Lưu ý: Mỗi trình duyệt (Chrome, Zalo, Telegram) lưu bộ nhớ riêng. Khi chuyển app/máy, hãy dùng <strong>Lấy mã JSON hiện tại</strong> để mang chuỗi 21 ngày sang nơi khác.
+            </div>
+        </div>
+    </section>
+
+    <!-- Collapsible User Guide -->
+    <details class="kl21-guide-box">
+        <summary>
+            <span>Hướng dẫn sử dụng nhanh Kỷ Luật 21 Ngày (30 giây)</span>
+            <span style="font-size:11px;color:var(--kl-muted);">Bấm để mở/thu gọn</span>
+        </summary>
+        <div class="kl21-guide-content">
+            <ul>
+                <li><strong>Nhập số lẻ / số âm tùy ý:</strong> Gõ trực tiếp mọi số (ví dụ <code>37</code>, <code>64.5</code>, <code>-125</code>) hoặc bấm nhanh <code>+100</code>, <code>+50</code>, <code>0</code>, <code>+/-</code> mà không bị nhảy con trỏ.</li>
+                <li><strong>Chia ca nhỏ 1–5 ca mỗi buổi:</strong> Chọn 1 đến 5 ca nhỏ cho mỗi buổi Sáng – Trưa – Tối, mặc định target <strong>+100</strong>/ca và chốt âm <strong>-500</strong>.</li>
+                <li><strong>Karaoke chạm dòng nào đọc dòng đó:</strong> Bấm <em>🔊 Karaoke</em> hoặc chạm thẳng vào dòng bất kỳ để loa đọc từ dòng đó và tự cuộn theo. Nếu webview không phát loa, hãy mở bằng <strong>Chrome</strong>.</li>
+                <li><strong>Giữ chuỗi khi đổi thiết bị:</strong> Vào <em>Sao lưu / Khôi phục</em> lấy mã JSON hoặc đặt <em>Dấu sâu / Mã hồ sơ riêng</em> rõ ràng.</li>
+            </ul>
+            <div class="kl21-guide-contact">
+                Hỗ trợ & cộng đồng: Telegram <strong>@sohoc_thanbi</strong> • Email: <strong>ghepsotunhien@gmail.com</strong>
+            </div>
+        </div>
+    </details>
+</div>
 
 <script>
+    /* =========================================================
+       SCRIPT PHẦN GAME & QLV (GIỮ NGUYÊN LOGIC)
+       ========================================================= */
     let currentGame = localStorage.getItem('bcrdt_current_game') || 'bacc';
     let lastCau22AlertKey = "";
 
@@ -954,7 +1953,6 @@
         currentMsgIdx = (currentMsgIdx + 1) % disciplineMessages.length;
     }, 120000);
 
-    // Kiểm tra cầu 22 (2 cột liên tiếp trên bảng cầu chính đều có đúng 2 ô: Xanh Xanh Đỏ Đỏ hoặc Đỏ Đỏ Xanh Xanh)
     function checkMainRoadCau22(roadItems) {
         if (!roadItems || roadItems.length < 4) {
             return { isCau22: false, patternLabel: "" };
@@ -1353,7 +2351,6 @@
             banner.innerHTML = `🛡️ Kỷ luật thép: Đúng, Đủ, Đều, thắng ít là thắng, còn hơn thua nhiều!`;
         }
 
-        // Render Bảng Cầu Chính (Big Road - 6 Hàng)
         const rows = 6, maxCols = 200;
         const mainT = document.getElementById('mainTable');
         mainT.innerHTML = '';
@@ -1393,7 +2390,6 @@
         let containerMain = document.getElementById('containerMain');
         if (containerMain) containerMain.scrollLeft = containerMain.scrollWidth;
 
-        // Render Bảng Cầu W/L (6 Hàng - W: Vàng, L: Đỏ)
         const wlRoadT = document.getElementById('wlRoadTable');
         wlRoadT.innerHTML = '';
         let gridWL = Array.from({ length: rows }, () => Array(maxCols).fill(null));
@@ -1469,7 +2465,1167 @@
     }
 
     switchGame(currentGame);
-</script>
 
+    /* =========================================================
+       SCRIPT PHẦN KỶ LUẬT 21 NGÀY (TÁCH KEY & TÊN HÀM RIÊNG)
+       ========================================================= */
+    const KL_KEY_PREFIX = "kl21_merged_v1_";
+    const KL_DEVICE_ID_KEY = "kl21_merged_device_id";
+    const KL_SAVE_MODE_KEY = "kl21_merged_save_mode";
+    const KL_THEME_KEY = "kl21_merged_theme";
+
+    const KL_CHANT_LIBRARY = {
+        morning_wake: {
+            label: "Kệ thức dậy & Tĩnh tâm sáng",
+            text: `Thức dậy miệng mỉm cười,
+Hăm bốn giờ tinh khôi.
+Xin nguyện sống trọn vẹn,
+Mắt thương nhìn cuộc đời.
+Pháp thân tỏa sáng buổi ban mai,
+Tĩnh tọa lòng an miệng mỉm cười.
+Ngày mới nguyện đi trong tỉnh thức,
+Mặt trời trí tuệ rạng muôn nơi.`
+        },
+        morning_vow: {
+            label: "Phát nguyện sáng suốt & Giữ ranh giới",
+            text: `Nam mô Bổn Sư Thích Ca Mâu Ni Phật.
+Xin cho con có đủ tỉnh giác sống trọn một ngày với những niệm lành.
+Nguyện giữ đúng kỷ luật, đúng ranh giới, đúng nhịp đã đặt ra.
+Thắng ít mà giữ được tâm là thắng.
+Được nhiều mà mất tự chủ là thua.`
+        },
+        keep_pace_no_chase: {
+            label: "Giữ nhịp tỉnh táo – Không gỡ",
+            text: `Không vội vàng khi thấy cơ hội.
+Không cay cú khi vừa lỡ một nhịp.
+Đúng kế hoạch thì bước, lệch ranh giới thì dừng.
+Giữ được cái đầu lạnh là giữ được cuộc chơi.`
+        },
+        cool_down_drawdown: {
+            label: "Hạ hỏa khi đang âm / Lỡ nhịp",
+            text: `Thở sâu một nhịp, thả lỏng vai và hàm.
+Thua một ca không làm hỏng cả hành trình.
+Cố gỡ lúc tâm đang nóng chỉ làm nhịp rối thêm.
+Dừng lại nghỉ ngơi, chờ tâm yên rồi mới xét tiếp.`
+        },
+        noon_calm: {
+            label: "Tĩnh tâm giữa ngày (Buổi Trưa)",
+            text: `Dừng lại một phút giữa ngày.
+Thở vào biết tâm đang động hay tĩnh.
+Thở ra buông bớt vội vã và hơn thua.
+Chạm mục tiêu dừng là dừng.
+Chạm ngưỡng chốt âm là nghỉ.
+Tâm chưa an thì chưa bước tiếp.`
+        },
+        evening_gratitude: {
+            label: "Lắng lòng & Tri ân cuối ngày (Buổi Tối)",
+            text: `Một ngày khép lại, lòng lắng xuống như mặt hồ yên.
+Biết ơn những gì đã giữ được đúng kỷ luật.
+Nhận diện thẳng thắn những chỗ còn thiếu sót mà không tự trách móc.
+Buông hết lo âu, an nghỉ trọn vẹn để ngày mai khởi đầu tinh khôi.`
+        },
+        mindful_body_breath: {
+            label: "Quán chiếu hơi thở & Thân tâm",
+            text: `Biết mình đang hít vào nhẹ nhàng.
+Biết mình đang thở ra khoan thai.
+Cảm nhận sự vững chãi của đôi chân trên mặt đất.
+An trú trong hiện tại, không kéo ngày cũ về làm nặng lòng.`
+        },
+        catholic_morning: {
+            label: "Lời phó dâng & Khởi đầu ngày mới",
+            text: `Lạy Chúa, con xin dâng ngày mới này trong tay Ngài.
+Dâng mọi suy nghĩ, lời nói và việc làm hôm nay.
+Xin ban cho con lòng khiêm tốn, sự tỉnh táo và bình an.
+Giữ trọn điều thiện và sống đúng bổn phận.`
+        }
+    };
+
+    const KL_MANTRAS = [
+        "Đúng – Đủ – Đều: Thắng ít là thắng, còn hơn thua nhiều.",
+        "Chia nhỏ ca (mặc định +100/ca, chốt âm -500) để giữ nhịp nhẹ nhàng.",
+        "Đạt target ca là nghỉ ngay – không cố thêm một nhịp nào.",
+        "Chạm chốt âm là dừng hẳn, giữ vốn cho nhịp sau.",
+        "Không vào lệnh khi tâm đang vội hoặc muốn gỡ.",
+        "Một ngày lỡ nhịp không sao, quay lại kỷ luật ngay lập tức."
+    ];
+
+    const KL_RULES = [
+        { id: "morning", name: "1. Đọc kinh & tĩnh tâm buổi sáng", desc: "Tự tích khi xác nhận xong sáng hoặc hết đồng hồ" },
+        { id: "rule", name: "2. Tuân thủ đúng quy tắc & công thức", desc: "Không phá lệ, không bẻ lái theo cảm xúc nhất thời" },
+        { id: "stop", name: "3. Dừng đúng target ca / chốt âm", desc: "Chạm mốc mỗi ca là nghỉ đúng ranh giới, không cố thêm" },
+        { id: "review", name: "4. Điền đủ tổng kết các ca cuối ngày", desc: "Tự tích khi nhập đủ các ca đang mở của 3 buổi" }
+    ];
+
+    const KL_SESSIONS = [
+        { id: "morning", name: "Buổi Sáng", sub: "1–5 ca nhỏ • Kinh & Karaoke sáng", defaultPreset: "morning_wake" },
+        { id: "noon", name: "Buổi Trưa", sub: "1–5 ca nhỏ • Giữ nhịp giữa ngày", defaultPreset: "noon_calm" },
+        { id: "evening", name: "Buổi Tối", sub: "1–5 ca nhỏ • Lắng lòng cuối ngày", defaultPreset: "evening_gratitude" }
+    ];
+
+    let klMemStore = {};
+    let klClockSec = 10 * 60;
+    let klClockTimer = null;
+    let klMantraIdx = 0;
+    let klActiveSpeakingSession = null;
+    let klActiveKaraLineIdx = -1;
+    let klSpeakSessionToken = 0;
+    let klEditingSessionId = null;
+    let klCurrentTheme = "blue";
+
+    function klEscapeHtml(str) {
+        return String(str || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    function klParseNum(val) {
+        if (val === "" || val === null || val === undefined) return NaN;
+        const cleaned = String(val).trim().replace(/,/g, ".");
+        if (!cleaned || cleaned === "-" || cleaned === "." || cleaned === "-.") return NaN;
+        const n = Number(cleaned);
+        return Number.isFinite(n) ? n : NaN;
+    }
+
+    function klFmtNum(n) {
+        if (!Number.isFinite(n)) return "0";
+        return Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100);
+    }
+
+    function klApplySavedTheme() {
+        try {
+            const saved = localStorage.getItem(KL_THEME_KEY);
+            if (saved && ["blue", "warm", "jade"].includes(saved)) klCurrentTheme = saved;
+        } catch (e) {}
+        klSetTheme(klCurrentTheme, false);
+    }
+
+    function klSetTheme(name, save = true) {
+        klCurrentTheme = name;
+        const zone = document.getElementById("kl21Zone");
+        if (zone) zone.setAttribute("data-theme", name);
+        ["blue", "warm", "jade"].forEach(t => {
+            const btn = document.getElementById(`kl_th_${t}`);
+            if (btn) btn.classList.toggle("active", t === name);
+        });
+        if (save) {
+            try { localStorage.setItem(KL_THEME_KEY, name); } catch (e) {}
+        }
+    }
+
+    function klDetectTgUser() {
+        try {
+            const u = window.Telegram?.WebApp?.initDataUnsafe?.user;
+            if (u && u.id) {
+                const suffix = u.username ? `${u.id}_${u.username}` : `${u.id}`;
+                return { key: `tg_${suffix}`, label: `TG @${u.username || u.id}` };
+            }
+        } catch (e) {}
+        return null;
+    }
+
+    function klSupportsTgCloud() {
+        try {
+            return Boolean(window.Telegram?.WebApp?.CloudStorage);
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function klGetDeviceProfile(reset = false) {
+        try {
+            let existing = reset ? "" : (localStorage.getItem(KL_DEVICE_ID_KEY) || "");
+            if (!existing) {
+                existing = `pro_${Math.random().toString(36).slice(2, 7)}_${Date.now().toString(36).slice(-4)}`;
+                localStorage.setItem(KL_DEVICE_ID_KEY, existing);
+            }
+            return existing;
+        } catch (e) {
+            return "pro_guest_temp";
+        }
+    }
+
+    let klProfileKey = "";
+    let klSaveMode = "auto";
+    let klData = null;
+
+    function klInitProfile() {
+        try {
+            klSaveMode = localStorage.getItem(KL_SAVE_MODE_KEY) || "auto";
+        } catch (e) {
+            klSaveMode = "auto";
+        }
+        const tg = klDetectTgUser();
+        klProfileKey = tg ? tg.key : klGetDeviceProfile(false);
+    }
+
+    function klDefaultSessionChants() {
+        return {
+            morning: { mode: "morning_wake", custom: KL_CHANT_LIBRARY.morning_wake.text },
+            noon: { mode: "noon_calm", custom: KL_CHANT_LIBRARY.noon_calm.text },
+            evening: { mode: "evening_gratitude", custom: KL_CHANT_LIBRARY.evening_gratitude.text }
+        };
+    }
+
+    function klEmptyDaySessions() {
+        return {
+            morning: ["", "", "", "", ""],
+            noon: ["", "", "", "", ""],
+            evening: ["", "", "", "", ""]
+        };
+    }
+
+    function klFreshData() {
+        const days = {};
+        for (let d = 1; d <= 21; d++) {
+            days[d] = {
+                rules: {},
+                sessions: klEmptyDaySessions(),
+                note: "",
+                bad: false,
+                morningAt: ""
+            };
+        }
+        return {
+            cycle: 1,
+            day: 1,
+            target: 100,
+            stopLoss: 500,
+            speechRate: 0.95,
+            hideScores: false,
+            shiftCounts: { morning: 3, noon: 3, evening: 3 },
+            sessionChants: klDefaultSessionChants(),
+            days
+        };
+    }
+
+    function klCleanData(raw) {
+        if (!raw || !raw.days) return klFreshData();
+        if (raw.target === undefined || isNaN(Number(raw.target))) raw.target = 100;
+        if (raw.stopLoss === undefined || isNaN(Number(raw.stopLoss))) raw.stopLoss = 500;
+        if (!raw.speechRate) raw.speechRate = 0.95;
+        if (raw.hideScores === undefined) raw.hideScores = false;
+        if (!raw.shiftCounts) raw.shiftCounts = { morning: 3, noon: 3, evening: 3 };
+        KL_SESSIONS.forEach(s => {
+            const c = Number(raw.shiftCounts[s.id]);
+            raw.shiftCounts[s.id] = (c >= 1 && c <= 5) ? c : 3;
+        });
+
+        if (!raw.sessionChants) raw.sessionChants = klDefaultSessionChants();
+        KL_SESSIONS.forEach(s => {
+            if (!raw.sessionChants[s.id]) {
+                raw.sessionChants[s.id] = { mode: s.defaultPreset, custom: KL_CHANT_LIBRARY[s.defaultPreset].text };
+            }
+        });
+
+        for (let d = 1; d <= 21; d++) {
+            if (!raw.days[d]) {
+                raw.days[d] = { rules: {}, sessions: klEmptyDaySessions(), note: "", bad: false, morningAt: "" };
+            }
+            if (!raw.days[d].sessions) raw.days[d].sessions = klEmptyDaySessions();
+            KL_SESSIONS.forEach(s => {
+                if (!Array.isArray(raw.days[d].sessions[s.id])) {
+                    raw.days[d].sessions[s.id] = ["", "", "", "", ""];
+                } else {
+                    while (raw.days[d].sessions[s.id].length < 5) raw.days[d].sessions[s.id].push("");
+                }
+            });
+        }
+        return raw;
+    }
+
+    function klStorageKey() {
+        return KL_KEY_PREFIX + klProfileKey.replace(/[^a-zA-Z0-9_-]/g, "_");
+    }
+
+    function klLoadData() {
+        const k = klStorageKey();
+        if (klSaveMode === "session") return klCleanData(klMemStore[k] || null);
+        try {
+            const txt = localStorage.getItem(k);
+            return klCleanData(txt ? JSON.parse(txt) : null);
+        } catch (e) {
+            return klCleanData(klMemStore[k] || null);
+        }
+    }
+
+    function klPersistData() {
+        const k = klStorageKey();
+        const json = JSON.stringify(klData);
+        klMemStore[k] = JSON.parse(json);
+
+        if (klSaveMode === "session") {
+            klSetEnvText("Đang dùng chế độ Tạm thời (không lưu lâu dài)");
+            return;
+        }
+
+        try {
+            localStorage.setItem(k, json);
+        } catch (e) {}
+
+        if (klSaveMode === "auto" && klSupportsTgCloud()) {
+            try {
+                window.Telegram.WebApp.CloudStorage.setItem(k, json, (err) => {
+                    if (!err) klSetEnvText("Đã lưu riêng trên Máy + Telegram Cloud");
+                });
+            } catch (e) {}
+        }
+    }
+
+    function klPullTgCloud() {
+        if (klSaveMode === "auto" && klSupportsTgCloud()) {
+            const k = klStorageKey();
+            try {
+                window.Telegram.WebApp.CloudStorage.getItem(k, (err, val) => {
+                    if (!err && val) {
+                        try {
+                            klData = klCleanData(JSON.parse(val));
+                            try { localStorage.setItem(k, JSON.stringify(klData)); } catch (e) {}
+                            klRenderAll();
+                            klSetEnvText("Đã đồng bộ từ Telegram Cloud riêng");
+                        } catch (e) {}
+                    }
+                });
+            } catch (e) {}
+        }
+    }
+
+    function klSetEnvText(msg) {
+        const tg = klDetectTgUser();
+        const who = tg ? tg.label : "Trình duyệt / Webview";
+        const modeLabel = klSaveMode === "auto"
+            ? (klSupportsTgCloud() ? "TG Cloud + Máy" : "Máy (localStorage)")
+            : klSaveMode === "local"
+            ? "Chỉ trên máy"
+            : "Tạm thời";
+        const el = document.getElementById("klEnvStatus");
+        if (el) el.textContent = msg || `${who} • Lưu: ${modeLabel}`;
+    }
+
+    function klSwitchProfile() {
+        stopKl21Speak();
+        const v = document.getElementById("klProfileInput").value.trim();
+        if (!v) return;
+        klProfileKey = v;
+        klData = klLoadData();
+        klPullTgCloud();
+        klSetEnvText();
+        klRenderAll();
+    }
+
+    function klSwitchMode() {
+        klSaveMode = document.getElementById("klModeSelect").value;
+        if (klSaveMode !== "session") {
+            try { localStorage.setItem(KL_SAVE_MODE_KEY, klSaveMode); } catch (e) {}
+        }
+        klData = klLoadData();
+        klPersistData();
+        klPullTgCloud();
+        klSetEnvText();
+        klRenderAll();
+    }
+
+    function klNewDeviceProfile() {
+        stopKl21Speak();
+        klProfileKey = klGetDeviceProfile(true);
+        document.getElementById("klProfileInput").value = klProfileKey;
+        klData = klLoadData();
+        klSetEnvText("Đã tạo mã dấu sâu mới cho thiết bị này");
+        klRenderAll();
+    }
+
+    function klToggleScorePanel() {
+        klData.hideScores = !klData.hideScores;
+        klPersistData();
+        klRenderScoreVisibility();
+    }
+
+    function klRenderScoreVisibility() {
+        const hidden = Boolean(klData.hideScores);
+        document.getElementById("klScorePanel").classList.toggle("hidden", hidden);
+        document.getElementById("klScoreSummaryPanel").classList.toggle("hidden", hidden);
+        document.querySelectorAll(".kl21-session-score-part").forEach(el => {
+            el.style.display = hidden ? "none" : "";
+        });
+        const btn = document.getElementById("klToggleScoreBtn");
+        if (btn) btn.textContent = hidden ? "Hiện điểm ca" : "Ẩn điểm ca";
+    }
+
+    function klGetSessionChantText(sessionId) {
+        const sc = klData.sessionChants[sessionId];
+        if (!sc) return "";
+        if (sc.mode === "custom") return sc.custom || "";
+        return KL_CHANT_LIBRARY[sc.mode]?.text || "";
+    }
+
+    function klGetSessionChantLines(sessionId) {
+        return klGetSessionChantText(sessionId)
+            .split(/\r?\n/)
+            .map(line => line.trim())
+            .filter(Boolean);
+    }
+
+    function klChangeSessionChantMode(sessionId, mode) {
+        stopKl21Speak();
+        const sc = klData.sessionChants[sessionId];
+        sc.mode = mode;
+        if (mode !== "custom" && KL_CHANT_LIBRARY[mode]) {
+            sc.custom = KL_CHANT_LIBRARY[mode].text;
+        }
+        klPersistData();
+        klRenderSessions();
+    }
+
+    function klToggleSessionChantEdit(sessionId) {
+        klEditingSessionId = klEditingSessionId === sessionId ? null : sessionId;
+        klRenderSessions();
+    }
+
+    function klSaveSessionCustomChant(sessionId) {
+        stopKl21Speak();
+        const ta = document.getElementById(`klScEditArea_${sessionId}`);
+        if (!ta) return;
+        klData.sessionChants[sessionId].mode = "custom";
+        klData.sessionChants[sessionId].custom = ta.value.trim();
+        klEditingSessionId = null;
+        klPersistData();
+        klRenderSessions();
+    }
+
+    function klChangeSpeechRate(val) {
+        klData.speechRate = parseFloat(val) || 0.95;
+        klPersistData();
+    }
+
+    function klPickVietnameseVoice() {
+        if (!("speechSynthesis" in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        return voices.find(v => /vi/i.test(v.lang)) || voices.find(v => /vietnam/i.test(v.name)) || null;
+    }
+
+    function klHighlightKaraLine(sessionId, lineIdx) {
+        klActiveKaraLineIdx = lineIdx;
+        const box = document.getElementById(`klKaraBox_${sessionId}`);
+        if (!box) return;
+        const lineEls = box.querySelectorAll(".kl21-kara-line");
+        lineEls.forEach((el, i) => {
+            el.classList.remove("active", "spoken");
+            if (i === lineIdx) {
+                el.classList.add("active");
+                const elTop = el.offsetTop - box.offsetTop;
+                const targetScroll = elTop - (box.clientHeight / 2) + (el.clientHeight / 2);
+                box.scrollTop = Math.max(0, targetScroll);
+            } else if (i < lineIdx) {
+                el.classList.add("spoken");
+            }
+        });
+    }
+
+    function klSpeakSessionChant(sessionId, startLine = 0) {
+        if (!("speechSynthesis" in window)) {
+            document.getElementById("klLoaStatus").textContent =
+                "Webview này không hỗ trợ loa — hãy bấm mở liên kết bằng Chrome.";
+            return;
+        }
+
+        if (klActiveSpeakingSession === sessionId && startLine === 0 && window.speechSynthesis.speaking) {
+            stopKl21Speak();
+            return;
+        }
+
+        const lines = klGetSessionChantLines(sessionId);
+        if (!lines.length) return;
+        const safeStart = Math.max(0, Math.min(startLine, lines.length - 1));
+        const sObj = KL_SESSIONS.find(x => x.id === sessionId);
+
+        klSpeakSessionToken++;
+        const myToken = klSpeakSessionToken;
+        klActiveSpeakingSession = sessionId;
+        klActiveKaraLineIdx = safeStart;
+
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+        klRenderSessions();
+        klHighlightKaraLine(sessionId, safeStart);
+
+        const vnVoice = klPickVietnameseVoice();
+        const rate = Number(klData.speechRate) || 0.95;
+
+        function speakLineAt(i) {
+            if (myToken !== klSpeakSessionToken || klActiveSpeakingSession !== sessionId) return;
+            if (i >= lines.length) {
+                klActiveSpeakingSession = null;
+                klActiveKaraLineIdx = -1;
+                document.getElementById("klLoaStatus").textContent = `Đã đọc xong ${sObj ? sObj.name : sessionId}`;
+                klRenderSessions();
+                return;
+            }
+
+            const utter = new SpeechSynthesisUtterance(lines[i]);
+            if (vnVoice) utter.voice = vnVoice;
+            utter.lang = "vi-VN";
+            utter.rate = rate;
+
+            utter.onstart = () => {
+                if (myToken !== klSpeakSessionToken) return;
+                klHighlightKaraLine(sessionId, i);
+                document.getElementById("klLoaStatus").textContent =
+                    `Karaoke ${sObj ? sObj.name : sessionId}: dòng ${i + 1}/${lines.length} (chạm dòng khác để nhảy)`;
+            };
+
+            utter.onend = () => {
+                if (myToken !== klSpeakSessionToken) return;
+                speakLineAt(i + 1);
+            };
+
+            utter.onerror = () => {
+                if (myToken !== klSpeakSessionToken) return;
+                klActiveSpeakingSession = null;
+                klActiveKaraLineIdx = -1;
+                document.getElementById("klLoaStatus").textContent =
+                    "Không phát được loa trong webview này — hãy mở bằng Chrome để nghe rõ.";
+                klRenderSessions();
+            };
+
+            try {
+                window.speechSynthesis.speak(utter);
+            } catch (e) {
+                klActiveSpeakingSession = null;
+                klActiveKaraLineIdx = -1;
+                document.getElementById("klLoaStatus").textContent =
+                    "Không gọi được loa — hãy thử mở bằng Chrome.";
+                klRenderSessions();
+            }
+        }
+
+        speakLineAt(safeStart);
+    }
+
+    function stopKl21Speak() {
+        klSpeakSessionToken++;
+        klActiveSpeakingSession = null;
+        klActiveKaraLineIdx = -1;
+        try {
+            if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        } catch (e) {}
+        const st = document.getElementById("klLoaStatus");
+        if (st) st.textContent = "Đã tắt loa";
+        if (klData) klRenderSessions();
+    }
+
+    function ringKl21Bell() {
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(528, ctx.currentTime);
+            gain.gain.setValueAtTime(0.22, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.6);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 1.6);
+        } catch (e) {}
+    }
+
+    function klRenderClock() {
+        const m = String(Math.floor(klClockSec / 60)).padStart(2, "0");
+        const s = String(klClockSec % 60).padStart(2, "0");
+        document.getElementById("klClockView").textContent = `${m}:${s}`;
+    }
+
+    function klToggleClock() {
+        const btn = document.getElementById("klClockStartBtn");
+        if (klClockTimer) {
+            clearInterval(klClockTimer);
+            klClockTimer = null;
+            btn.textContent = "Tiếp tục";
+            return;
+        }
+        btn.textContent = "Tạm dừng";
+        klClockTimer = setInterval(() => {
+            if (klClockSec > 0) {
+                klClockSec--;
+                klRenderClock();
+            } else {
+                clearInterval(klClockTimer);
+                klClockTimer = null;
+                btn.textContent = "Xong";
+                ringKl21Bell();
+                klMarkMorningDoneNow();
+            }
+        }, 1000);
+    }
+
+    function klResetClock() {
+        if (klClockTimer) {
+            clearInterval(klClockTimer);
+            klClockTimer = null;
+        }
+        const mins = parseInt(document.getElementById("klClockMins").value, 10) || 10;
+        klClockSec = mins * 60;
+        document.getElementById("klClockStartBtn").textContent = "Bắt đầu";
+        klRenderClock();
+    }
+
+    function klMarkMorningDoneNow() {
+        const cur = klData.days[klData.day];
+        cur.bad = false;
+        cur.rules.morning = true;
+        if (!cur.morningAt) {
+            cur.morningAt = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+        }
+        klPersistData();
+        klRenderAll();
+    }
+
+    function klGetActiveSubShiftCount(sessionId) {
+        const c = Number(klData.shiftCounts?.[sessionId]);
+        return (c >= 1 && c <= 5) ? c : 3;
+    }
+
+    function klChangeSessionShiftCount(sessionId, countStr) {
+        const n = parseInt(countStr, 10);
+        klData.shiftCounts[sessionId] = (n >= 1 && n <= 5) ? n : 3;
+        klSyncAutoReviewRule(klData.days[klData.day]);
+        klPersistData();
+        klRenderRulesList();
+        klRenderSessions();
+        klRenderMapAndKpi();
+    }
+
+    function klCalcSessionStats(dObj, sessionId) {
+        const countOpen = klGetActiveSubShiftCount(sessionId);
+        const arr = dObj.sessions?.[sessionId] || ["", "", "", "", ""];
+        let sum = 0;
+        let entered = 0;
+        let openEntered = 0;
+
+        for (let i = 0; i < 5; i++) {
+            const n = klParseNum(arr[i]);
+            if (!isNaN(n)) {
+                sum += n;
+                entered++;
+                if (i < countOpen) openEntered++;
+            }
+        }
+        return { sum, entered, countOpen, openEntered };
+    }
+
+    function klDaySum(dObj) {
+        let sum = 0;
+        let count = 0;
+        let totalOpen = 0;
+        let totalOpenEntered = 0;
+
+        KL_SESSIONS.forEach(s => {
+            const st = klCalcSessionStats(dObj, s.id);
+            sum += st.sum;
+            count += st.entered;
+            totalOpen += st.countOpen;
+            totalOpenEntered += st.openEntered;
+        });
+
+        return { sum, count, totalOpen, totalOpenEntered };
+    }
+
+    function klSyncAutoReviewRule(dObj) {
+        const ds = klDaySum(dObj);
+        if (ds.totalOpen > 0 && ds.totalOpenEntered >= ds.totalOpen) {
+            dObj.rules.review = true;
+        }
+    }
+
+    function klDayStatus(dObj) {
+        if (dObj.bad) return "bad";
+        const done = KL_RULES.filter(r => dObj.rules[r.id]).length;
+        if (done === KL_RULES.length) return "ok";
+        if (done > 0) return "warn";
+        return "empty";
+    }
+
+    function klSigned(n) {
+        const clean = klFmtNum(n);
+        return n > 0 ? `+${clean}` : clean;
+    }
+
+    function klToggleRule(id) {
+        const cur = klData.days[klData.day];
+        cur.bad = false;
+        cur.rules[id] = !cur.rules[id];
+        if (id === "morning" && cur.rules.morning && !cur.morningAt) {
+            cur.morningAt = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+        }
+        klPersistData();
+        klRenderAll();
+    }
+
+    function klUpdateConfig() {
+        const t = klParseNum(document.getElementById("klCfgTarget").value);
+        const sl = klParseNum(document.getElementById("klCfgStop").value);
+        if (!isNaN(t)) klData.target = t;
+        if (!isNaN(sl)) klData.stopLoss = Math.abs(sl);
+        klPersistData();
+        klRefreshShiftNumbersOnly();
+    }
+
+    function klSetSubShiftVal(sessionId, subIdx, val, syncInputEl = false) {
+        const cur = klData.days[klData.day];
+        cur.sessions[sessionId][subIdx] = String(val);
+        if (syncInputEl) {
+            const inp = document.getElementById(`klInp_${sessionId}_${subIdx}`);
+            if (inp) inp.value = String(val);
+        }
+        klSyncAutoReviewRule(cur);
+        klPersistData();
+        klRenderRulesList();
+        klRefreshShiftNumbersOnly();
+        klRenderMapAndKpi();
+    }
+
+    function klQuickSubShift(sessionId, subIdx, mode) {
+        const t = Number(klData.target) || 100;
+        const halfT = klFmtNum(t / 2);
+        const curRaw = klData.days[klData.day].sessions[sessionId][subIdx];
+        const curNum = klParseNum(curRaw);
+        const baseNum = isNaN(curNum) ? 0 : curNum;
+
+        if (mode === "target") klSetSubShiftVal(sessionId, subIdx, klFmtNum(t), true);
+        else if (mode === "half") klSetSubShiftVal(sessionId, subIdx, halfT, true);
+        else if (mode === "zero") klSetSubShiftVal(sessionId, subIdx, "0", true);
+        else if (mode === "flip") klSetSubShiftVal(sessionId, subIdx, klFmtNum(-baseNum), true);
+    }
+
+    function klRefreshShiftNumbersOnly() {
+        const cur = klData.days[klData.day];
+        const target = Number(klData.target) || 100;
+        const sl = Math.abs(Number(klData.stopLoss) || 500);
+
+        KL_SESSIONS.forEach(s => {
+            const countOpen = klGetActiveSubShiftCount(s.id);
+            const arr = cur.sessions[s.id] || ["", "", "", "", ""];
+
+            for (let i = 0; i < countOpen; i++) {
+                const raw = arr[i];
+                const n = klParseNum(raw);
+                const tagEl = document.getElementById(`klTag_${s.id}_${i}`);
+                const alertEl = document.getElementById(`klAlert_${s.id}_${i}`);
+
+                let tagClass = "kl21-shift-tag";
+                let tagText = "Chưa nhập";
+                let alertText = `Target: +${klFmtNum(target)} • Chốt âm: -${klFmtNum(sl)}`;
+
+                if (!isNaN(n)) {
+                    if (n >= target) {
+                        tagClass += " ok";
+                        tagText = "Đạt Target";
+                        alertText = "Đã đạt target ca nhỏ — dừng giữ nhịp";
+                    } else if (n <= -sl) {
+                        tagClass += " bad";
+                        tagText = "Chạm chốt âm";
+                        alertText = "Đã chạm chốt âm — ngưng vào tiếp";
+                    } else if (n < 0) {
+                        tagClass += " bad";
+                        tagText = "Đang âm";
+                        alertText = `Còn dư địa chốt âm: ${klFmtNum(sl + n)}`;
+                    } else {
+                        tagClass += " warn";
+                        tagText = "Dưới Target";
+                        alertText = `Còn thiếu so với target ca: +${klFmtNum(target - n)}`;
+                    }
+                }
+
+                if (tagEl) {
+                    tagEl.className = tagClass;
+                    tagEl.textContent = tagText;
+                }
+                if (alertEl) {
+                    alertEl.textContent = alertText;
+                }
+            }
+
+            const sStats = klCalcSessionStats(cur, s.id);
+            const sessionGoal = klFmtNum(target * countOpen);
+            const subEl = document.getElementById(`klSubSum_${s.id}`);
+            if (subEl) {
+                subEl.textContent = `${klSigned(sStats.sum)} / Mục tiêu ${sessionGoal}`;
+                subEl.style.color = sStats.sum > 0 ? "#15803d" : sStats.sum < 0 ? "#b91c1c" : "var(--kl-ink)";
+            }
+        });
+
+        const ds = klDaySum(cur);
+        const dayGoal = klFmtNum(target * (ds.totalOpen > 0 ? ds.totalOpen : 9));
+        const sumEl = document.getElementById("klSumDayVal");
+        if (sumEl) {
+            sumEl.textContent = `${klSigned(ds.sum)} / Mục tiêu ${dayGoal}`;
+            sumEl.style.color = ds.sum > 0 ? "#15803d" : ds.sum < 0 ? "#b91c1c" : "#0f172a";
+        }
+    }
+
+    function klUpdateNote() {
+        klData.days[klData.day].note = document.getElementById("klDayNoteInput").value;
+        klPersistData();
+    }
+
+    function klFlagBadDay() {
+        klData.days[klData.day].bad = true;
+        klPersistData();
+        klRenderAll();
+    }
+
+    function klResetSelectedDay() {
+        klData.days[klData.day] = {
+            rules: {},
+            sessions: klEmptyDaySessions(),
+            note: "",
+            bad: false,
+            morningAt: ""
+        };
+        klPersistData();
+        klRenderAll();
+    }
+
+    function klStepDay(delta) {
+        const next = Math.min(21, Math.max(1, klData.day + delta));
+        klData.day = next;
+        klPersistData();
+        klRenderAll();
+    }
+
+    function klPickDay(d) {
+        klData.day = d;
+        klPersistData();
+        klRenderAll();
+    }
+
+    function klNewCycle() {
+        if (!confirm("Bắt đầu chu kỳ 21 ngày mới từ Ngày 1? (Giữ nguyên Target/Chốt âm, số ca nhỏ & bài đọc)")) return;
+        const nextCycle = (klData.cycle || 1) + 1;
+        const t = klData.target;
+        const sl = klData.stopLoss;
+        const sr = klData.speechRate;
+        const hs = klData.hideScores;
+        const scounts = JSON.parse(JSON.stringify(klData.shiftCounts));
+        const schants = JSON.parse(JSON.stringify(klData.sessionChants));
+        klData = klFreshData();
+        klData.cycle = nextCycle;
+        klData.target = t;
+        klData.stopLoss = sl;
+        klData.speechRate = sr;
+        klData.hideScores = hs;
+        klData.shiftCounts = scounts;
+        klData.sessionChants = schants;
+        klPersistData();
+        klResetClock();
+        klRenderAll();
+    }
+
+    function klToggleDrawer(id) {
+        const el = document.getElementById(id);
+        const open = el.style.display === "block";
+        document.getElementById("klBackupDrawer").style.display = "none";
+        document.getElementById("klProfileDrawer").style.display = "none";
+        el.style.display = open ? "none" : "block";
+        if (!open && id === "klBackupDrawer") klExportJson();
+    }
+
+    function klExportJson() {
+        document.getElementById("klJsonBox").value = JSON.stringify({
+            profile: klProfileKey,
+            exportedAt: new Date().toISOString(),
+            payload: klData
+        });
+    }
+
+    function klImportJson() {
+        const raw = document.getElementById("klJsonBox").value.trim();
+        if (!raw) return;
+        try {
+            const parsed = JSON.parse(raw);
+            klData = klCleanData(parsed.payload || parsed);
+            klPersistData();
+            klRenderAll();
+            alert("Đã khôi phục chuỗi 21 ngày!");
+        } catch (e) {
+            alert("Mã JSON không hợp lệ.");
+        }
+    }
+
+    function klCopyReport() {
+        let okDays = 0, morningDays = 0, badDays = 0, total21 = 0;
+        const lines = [`BÁO CÁO KỶ LUẬT 21 NGÀY [${klProfileKey}] - Chu kỳ #${klData.cycle} (Target/ca: +${klFmtNum(klData.target)}, Chốt âm: -${klFmtNum(klData.stopLoss)})`];
+
+        for (let d = 1; d <= 21; d++) {
+            const item = klData.days[d];
+            const st = klDayStatus(item);
+            const sm = klDaySum(item);
+            if (sm.count > 0) total21 += sm.sum;
+            if (st === "ok") okDays++;
+            if (st === "bad") badDays++;
+            if (item.rules.morning) morningDays++;
+
+            if (st !== "empty" || item.note || sm.count > 0) {
+                const stTxt = st === "ok" ? "ĐẠT" : st === "warn" ? "THIẾU NHỊP" : st === "bad" ? "PHẠM QUY" : "-";
+                const mStat = klCalcSessionStats(item, "morning");
+                const nStat = klCalcSessionStats(item, "noon");
+                const eStat = klCalcSessionStats(item, "evening");
+                const detailTxt = sm.count > 0
+                    ? `| Sáng:${klSigned(mStat.sum)} Trưa:${klSigned(nStat.sum)} Tối:${klSigned(eStat.sum)} = ${klSigned(sm.sum)}`
+                    : "";
+                lines.push(`Ngày ${d}: [${stTxt}] ${detailTxt} ${item.note ? "(" + item.note + ")" : ""}`.trim());
+            }
+        }
+
+        lines.splice(1, 0, `Chuẩn: ${okDays}/21 | Sáng kinh: ${morningDays}/21 | Phạm quy: ${badDays} | Tổng 21 ngày: ${klSigned(total21)}`);
+        const out = lines.join("\n");
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(out).then(() => alert("Đã sao chép báo cáo!"));
+        } else {
+            alert(out);
+        }
+    }
+
+    function klRenderRulesList() {
+        const cur = klData.days[klData.day];
+        const list = document.getElementById("klRulesList");
+        list.innerHTML = "";
+        KL_RULES.forEach(r => {
+            const checked = Boolean(cur.rules[r.id]);
+            const row = document.createElement("div");
+            row.className = "kl21-rule-item" + (checked ? " done" : "");
+            row.onclick = () => klToggleRule(r.id);
+            row.innerHTML = `
+                <input type="checkbox" ${checked ? "checked" : ""} onclick="event.stopPropagation(); klToggleRule('${r.id}')">
+                <div>
+                    <span class="kl21-rule-name">${r.name}</span>
+                    <span class="kl21-rule-desc">${r.desc}</span>
+                </div>
+            `;
+            list.appendChild(row);
+        });
+    }
+
+    function klRenderSessions() {
+        const cur = klData.days[klData.day];
+        const target = Number(klData.target) || 100;
+        const sl = Math.abs(Number(klData.stopLoss) || 500);
+        const halfLabel = klFmtNum(target / 2);
+
+        document.getElementById("klShiftDayNo").textContent = klData.day;
+        document.getElementById("klSumDayNo").textContent = klData.day;
+        document.getElementById("klGlobalRateSelect").value = String(klData.speechRate || 0.95);
+
+        if (document.activeElement !== document.getElementById("klCfgTarget")) {
+            document.getElementById("klCfgTarget").value = klFmtNum(target);
+        }
+        if (document.activeElement !== document.getElementById("klCfgStop")) {
+            document.getElementById("klCfgStop").value = klFmtNum(sl);
+        }
+
+        const wrap = document.getElementById("klSessionsContainer");
+        wrap.innerHTML = "";
+
+        KL_SESSIONS.forEach(s => {
+            const countOpen = klGetActiveSubShiftCount(s.id);
+            const arr = cur.sessions[s.id] || ["", "", "", "", ""];
+            const sStats = klCalcSessionStats(cur, s.id);
+            const sessionGoal = klFmtNum(target * countOpen);
+
+            let subRowsHtml = "";
+            for (let i = 0; i < countOpen; i++) {
+                const raw = arr[i];
+                subRowsHtml += `
+                    <div class="kl21-sub-shift-row">
+                        <div class="kl21-sub-shift-top">
+                            <div class="kl21-sub-shift-lbl">Ca ${i + 1}</div>
+                            <input type="text" inputmode="decimal" class="kl21-shift-num" id="klInp_${s.id}_${i}" value="${klEscapeHtml(raw ?? "")}" placeholder="Số lẻ / âm / dương..." oninput="klSetSubShiftVal('${s.id}', ${i}, this.value)">
+                            <div class="kl21-shift-tag" id="klTag_${s.id}_${i}">Chưa nhập</div>
+                        </div>
+                        <div class="kl21-shift-quick">
+                            <span class="kl21-shift-alert" id="klAlert_${s.id}_${i}">Target: +${klFmtNum(target)} • Chốt âm: -${klFmtNum(sl)}</span>
+                            <div class="kl21-shift-btns">
+                                <button type="button" class="kl21-btn-soft kl21-btn-xs" onclick="klQuickSubShift('${s.id}', ${i}, 'target')">+${klFmtNum(target)}</button>
+                                <button type="button" class="kl21-btn-soft kl21-btn-xs" onclick="klQuickSubShift('${s.id}', ${i}, 'half')">+${halfLabel}</button>
+                                <button type="button" class="kl21-btn-soft kl21-btn-xs" onclick="klQuickSubShift('${s.id}', ${i}, 'zero')">0</button>
+                                <button type="button" class="kl21-btn-soft kl21-btn-xs" onclick="klQuickSubShift('${s.id}', ${i}, 'flip')">+/-</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const sc = klData.sessionChants[s.id];
+            const chantRawText = klGetSessionChantText(s.id);
+            const lines = klGetSessionChantLines(s.id);
+            const isReadingThis = klActiveSpeakingSession === s.id;
+            const isEditingThis = klEditingSessionId === s.id;
+
+            const optionsHtml = Object.entries(KL_CHANT_LIBRARY)
+                .map(([k, v]) => `<option value="${k}" ${sc.mode === k ? "selected" : ""}>${v.label}</option>`)
+                .join("") + `<option value="custom" ${sc.mode === "custom" ? "selected" : ""}>Bài riêng của tôi</option>`;
+
+            const karaHtml = lines.map((ln, idxLine) => {
+                let cls = "kl21-kara-line";
+                if (isReadingThis && idxLine === klActiveKaraLineIdx) cls += " active";
+                else if (isReadingThis && idxLine < klActiveKaraLineIdx) cls += " spoken";
+                return `<div class="${cls}" onclick="klSpeakSessionChant('${s.id}', ${idxLine})" title="Chạm để đọc từ dòng này">${klEscapeHtml(ln)}</div>`;
+            }).join("");
+
+            const countOptionsHtml = [1, 2, 3, 4, 5]
+                .map(n => `<option value="${n}" ${countOpen === n ? "selected" : ""}>${n} ca</option>`)
+                .join("");
+
+            const card = document.createElement("div");
+            card.className = "kl21-session-card";
+            card.innerHTML = `
+                <div class="kl21-session-head">
+                    <div class="kl21-session-title">
+                        <strong>${s.name}</strong>
+                        <span>${s.sub}</span>
+                    </div>
+                    <div class="kl21-session-count-wrap kl21-session-score-part">
+                        <span>Số ca:</span>
+                        <select onchange="klChangeSessionShiftCount('${s.id}', this.value)">${countOptionsHtml}</select>
+                    </div>
+                </div>
+
+                <div class="kl21-session-score-part">
+                    ${subRowsHtml}
+                    <div class="kl21-session-subtotal">
+                        <span>Tổng ${s.name} (${sStats.openEntered}/${countOpen} ca):</span>
+                        <span id="klSubSum_${s.id}">${klSigned(sStats.sum)} / Mục tiêu ${sessionGoal}</span>
+                    </div>
+                </div>
+
+                <div class="kl21-shift-chant-box">
+                    <div class="kl21-shift-chant-controls">
+                        <select onchange="klChangeSessionChantMode('${s.id}', this.value)">${optionsHtml}</select>
+                        <button type="button" class="kl21-btn-speak kl21-btn-xs" onclick="klSpeakSessionChant('${s.id}', 0)">${isReadingThis ? "■ Dừng loa" : "🔊 Karaoke"}</button>
+                        <button type="button" class="kl21-btn-soft kl21-btn-xs" onclick="klToggleSessionChantEdit('${s.id}')">Sửa bài</button>
+                    </div>
+                    <div class="kl21-kara-box" id="klKaraBox_${s.id}">${karaHtml}</div>
+                    <div class="kl21-shift-chant-edit" id="klScEdit_${s.id}" style="display:${isEditingThis ? "block" : "none"};">
+                        <textarea id="klScEditArea_${s.id}">${klEscapeHtml(chantRawText)}</textarea>
+                        <button type="button" class="kl21-btn-primary kl21-btn-xs" onclick="klSaveSessionCustomChant('${s.id}')">Lưu bài cho ${s.name}</button>
+                    </div>
+                </div>
+            `;
+            wrap.appendChild(card);
+        });
+
+        klRefreshShiftNumbersOnly();
+        klRenderScoreVisibility();
+    }
+
+    function klRenderMapAndKpi() {
+        const weeksWrap = document.getElementById("klWeeksContainer");
+        weeksWrap.innerHTML = "";
+
+        let okDays = 0;
+        let morningDays = 0;
+        let streak = 0;
+        let runStreak = 0;
+        let total21 = 0;
+
+        for (let w = 0; w < 3; w++) {
+            const startD = w * 7 + 1;
+            const endD = startD + 6;
+            let weekOk = 0;
+
+            const row = document.createElement("div");
+            row.className = "kl21-week-row";
+
+            for (let d = startD; d <= endD; d++) {
+                const item = klData.days[d];
+                const st = klDayStatus(item);
+                const sm = klDaySum(item);
+                if (sm.count > 0) total21 += sm.sum;
+                if (item.rules.morning) morningDays++;
+                if (st === "ok") {
+                    okDays++;
+                    weekOk++;
+                    runStreak++;
+                    if (runStreak > streak) streak = runStreak;
+                } else {
+                    runStreak = 0;
+                }
+
+                const cell = document.createElement("div");
+                cell.className = `kl21-cell ${st === "empty" ? "" : st} ${d === klData.day ? "selected" : ""}`.trim();
+                let sub = "";
+                if (sm.count > 0) sub = klSigned(sm.sum);
+                else if (st === "ok") sub = "Đạt";
+                else if (st === "warn") sub = "1/2";
+                else if (st === "bad") sub = "Lệch";
+
+                cell.innerHTML = `${d}<small>${sub}</small>`;
+                cell.onclick = () => klPickDay(d);
+                row.appendChild(cell);
+            }
+
+            const block = document.createElement("div");
+            block.className = "kl21-week-block";
+            block.innerHTML = `<div class="kl21-week-title"><span>Tuần ${w + 1} (Ngày ${startD}–${endD})</span><span>Chuẩn: ${weekOk}/7</span></div>`;
+            block.appendChild(row);
+            weeksWrap.appendChild(block);
+        }
+
+        document.getElementById("klKpiDone").textContent = `${okDays}/21`;
+        document.getElementById("klKpiStreak").textContent = `${streak}`;
+        document.getElementById("klKpiMorning").textContent = `${morningDays}`;
+        const kpiSum = document.getElementById("klKpiSum");
+        kpiSum.textContent = klSigned(total21);
+        kpiSum.className = "kl21-kpi-num" + (total21 > 0 ? " pos" : total21 < 0 ? " neg" : "");
+        document.getElementById("klMeterFill").style.width = `${Math.round((okDays / 21) * 100)}%`;
+    }
+
+    function klRenderAll() {
+        document.getElementById("klProfileInput").value = klProfileKey;
+        document.getElementById("klModeSelect").value = klSaveMode;
+        document.getElementById("klCycleBadge").textContent = `Chu kỳ #${klData.cycle || 1}`;
+
+        const cur = klData.days[klData.day];
+        document.getElementById("klDayHeading").textContent = `Ngày ${klData.day} / 21`;
+        document.getElementById("klDaySub").textContent = cur.morningAt
+            ? `Sáng tĩnh tâm lúc ${cur.morningAt}`
+            : "Chưa ghi nhận giờ đọc kinh sáng";
+
+        klRenderRulesList();
+
+        if (document.activeElement !== document.getElementById("klDayNoteInput")) {
+            document.getElementById("klDayNoteInput").value = cur.note || "";
+        }
+
+        klRenderSessions();
+        klRenderMapAndKpi();
+    }
+
+    setInterval(() => {
+        klMantraIdx = (klMantraIdx + 1) % KL_MANTRAS.length;
+        const el = document.getElementById("klMantraBox");
+        if (el) el.textContent = `"${KL_MANTRAS[klMantraIdx]}"`;
+    }, 15000);
+
+    if ("speechSynthesis" in window) {
+        const prevVoicesChanged = window.speechSynthesis.onvoiceschanged;
+        window.speechSynthesis.onvoiceschanged = () => {
+            if (typeof prevVoicesChanged === "function") prevVoicesChanged();
+            klPickVietnameseVoice();
+        };
+    }
+
+    try {
+        window.Telegram?.WebApp?.ready?.();
+    } catch (e) {}
+
+    klApplySavedTheme();
+    klInitProfile();
+    klData = klLoadData();
+    klSetEnvText();
+    klRenderClock();
+    klRenderAll();
+    klPullTgCloud();
+</script>
 </body>
 </html>
