@@ -2,3630 +2,893 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Multi-Game Tracker & Kỷ Luật 21 Ngày</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Multi-Game Tracker & QLV</title>
     <style>
         :root {
-            --bg-color: #0f172a;
-            --card-bg: #1e293b;
-            --primary: #3b82f6;
-            --success: #10b981;
-            --danger: #ef4444;
-            --warning: #f59e0b;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --border: #334155;
+            --bg: #f4f6f9;
+            --surface: #ffffff;
+            --surface-soft: #f8fafc;
+            --ink: #0f172a;
+            --muted: #64748b;
+            --line: #e2e8f0;
+            --line-strong: #cbd5e1;
+            --blue: #2563eb;
+            --red: #dc2626;
+            --green: #059669;
+            --green-soft: #ecfdf5;
+            --red-soft: #fef2f2;
+            --amber: #d97706;
+            --amber-soft: #fffbeb;
+            --violet: #7c3aed;
+            --violet-soft: #f5f3ff;
+            --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 18px rgba(15, 23, 42, 0.04);
+            --shadow-dock: 0 -8px 28px rgba(15, 23, 42, 0.12);
         }
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            touch-action: manipulation;
+        }
+        html, body {
+            background: var(--bg);
+            color: var(--ink);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
         }
         body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            padding: 12px;
-            max-width: 650px;
+            max-width: 660px;
             margin: 0 auto;
-            padding-bottom: 60px;
+            padding: 14px 14px 156px !important;
         }
-        header {
-            text-align: center;
-            margin-bottom: 8px;
-        }
-        header h1 {
-            font-size: 16px;
-            color: var(--primary);
-            margin-bottom: 2px;
-        }
-        header p {
-            font-size: 11px;
-            color: var(--text-muted);
-        }
+        .num { font-variant-numeric: tabular-nums; }
 
-        /* Khung Hướng Dẫn Sử Dụng của phần Game (tích mở khi cần) */
-        .guide-card {
-            background: rgba(59, 130, 246, 0.08);
-            border: 1px solid rgba(59, 130, 246, 0.35);
-            border-radius: 10px;
-            padding: 10px;
-            margin-top: 8px;
+        /* Header */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
             margin-bottom: 12px;
         }
-        .guide-toggle-row {
+        .brand h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
+        .brand p { font-size: 12px; color: var(--muted); margin-top: 1px; }
+        .game-select {
+            background: var(--surface);
+            border: 1px solid var(--line-strong);
+            border-radius: 11px;
+            color: var(--ink);
+            padding: 9px 12px;
+            font-size: 13px;
+            font-weight: 700;
+            outline: none;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+            cursor: pointer;
+        }
+        .game-select:focus { border-color: var(--blue); }
+
+        /* Hero Guide */
+        .hero-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            box-shadow: var(--shadow-card);
+        }
+        .hero-top {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
+            margin-bottom: 10px;
         }
-        .guide-toggle-label {
-            font-size: 12px;
+        .hero-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+        .pp-pill {
+            font-size: 11px;
             font-weight: 700;
-            color: #93c5fd;
+            color: var(--amber);
+            background: var(--amber-soft);
+            border: 1px solid #fde68a;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+        .hero-main {
             display: flex;
             align-items: center;
-            gap: 6px;
-            cursor: pointer;
-            user-select: none;
-        }
-        .guide-toggle-label input {
-            width: 15px;
-            height: 15px;
-            accent-color: var(--primary);
-            cursor: pointer;
-        }
-        .guide-body {
-            display: none;
-            margin-top: 8px;
-            padding-top: 8px;
-            border-top: 1px solid rgba(59, 130, 246, 0.25);
-        }
-        .guide-body.open {
-            display: block;
-        }
-        .guide-steps {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-            font-size: 12px;
-            line-height: 1.45;
-            color: var(--text-main);
-        }
-        .guide-step-num {
-            display: inline-block;
-            background: var(--primary);
-            color: #fff;
-            font-weight: 800;
-            font-size: 11px;
-            padding: 1px 6px;
-            border-radius: 4px;
-            margin-right: 4px;
-        }
-        .guide-quick-actions {
-            display: flex;
-            gap: 6px;
-            margin-top: 8px;
+            justify-content: space-between;
+            gap: 12px;
             flex-wrap: wrap;
         }
-        .guide-action-btn {
-            background: rgba(245, 158, 11, 0.18);
-            border: 1px solid var(--warning);
-            color: var(--warning);
-            font-size: 11px;
-            font-weight: 700;
-            padding: 5px 10px;
-            border-radius: 6px;
-            cursor: pointer;
+        .pick-chip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 900;
+            letter-spacing: 0.03em;
+            color: #fff;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.18);
         }
-        .guide-action-btn.notice-btn {
-            background: rgba(59, 130, 246, 0.2);
-            border-color: var(--primary);
-            color: #93c5fd;
-        }
+        .pick-player { background: var(--blue); }
+        .pick-banker { background: var(--red); }
+        .pick-tiger  { background: var(--amber); }
+        .pick-black  { background: #1e293b; }
+        .pick-muted  { background: #e2e8f0; color: var(--muted); box-shadow: none; }
 
-        /* Thanh chọn Game dạng List Dropdown gọn gàng */
-        .game-select-box {
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 8px 10px;
-            margin-bottom: 8px;
-        }
-        .game-select-box label {
-            font-size: 11px;
-            color: var(--text-muted);
-            display: block;
-            margin-bottom: 4px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+        .stake-meta { text-align: right; }
+        .stake-meta .step { font-size: 11px; font-weight: 600; color: var(--muted); }
+        .stake-meta .amount { font-size: 20px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
+
+        .alert-strip {
+            margin-top: 10px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 12px;
             font-weight: 700;
+            background: var(--violet-soft);
+            color: var(--violet);
+            border: 1px solid #ddd6fe;
+            display: none;
         }
-        .game-select-box select {
-            width: 100%;
-            background: rgba(0,0,0,0.4);
-            border: 1px solid var(--primary);
-            border-radius: 6px;
-            color: var(--text-main);
+        .alert-strip.show { display: block; }
+        .alert-strip.lock-win { background: var(--green-soft); color: var(--green); border-color: #a7f3d0; }
+        .alert-strip.lock-loss { background: var(--red-soft); color: var(--red); border-color: #fecaca; }
+
+        /* KPI Strip */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .kpi-box {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            padding: 10px 8px;
+            text-align: center;
+            box-shadow: var(--shadow-card);
+        }
+        .kpi-box .k { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+        .kpi-box .v { font-size: 16px; font-weight: 800; margin-top: 3px; color: var(--ink); }
+        .kpi-box .v.pos { color: var(--green); }
+        .kpi-box .v.neg { color: var(--red); }
+
+        /* Cards */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 13px 14px;
+            margin-bottom: 10px;
+            box-shadow: var(--shadow-card);
+        }
+        .card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 9px;
+        }
+        .card-head h3 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+        .card-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+        /* Roadmaps */
+        .road-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: var(--surface-soft);
+            padding: 6px;
+            scroll-behavior: smooth;
+        }
+        .road-wrap table { border-collapse: collapse; table-layout: fixed; }
+        .road-wrap td { width: 26px; height: 26px; border: 1px solid #e2e8f0; text-align: center; vertical-align: middle; }
+        .dot {
+            width: 20px; height: 20px; border-radius: 999px;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 10px; font-weight: 800; color: #fff;
+        }
+        .dot-p { background: var(--blue); }
+        .dot-b, .dot-long { background: var(--red); }
+        .dot-tiger { background: var(--amber); }
+        .dot-black { background: #1e293b; }
+        .dot-w { background: #eab308; }
+        .dot-l { background: var(--red); }
+
+        /* History Table */
+        .wl-scroll { max-height: 150px; overflow-y: auto; border: 1px solid var(--line); border-radius: 12px; }
+        .wl-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        .wl-table th {
+            position: sticky; top: 0; background: var(--surface-soft); color: var(--muted);
+            font-weight: 700; padding: 7px 6px; border-bottom: 1px solid var(--line); z-index: 2;
+        }
+        .wl-table td { padding: 7px 6px; text-align: center; border-bottom: 1px solid #f1f5f9; }
+        .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+        .tag-w { background: var(--green-soft); color: var(--green); }
+        .tag-l { background: var(--red-soft); color: var(--red); }
+        .tag-wait { background: var(--violet-soft); color: var(--violet); }
+
+        /* QLV */
+        .qlv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 9px; }
+        .field { display: flex; flex-direction: column; gap: 4px; }
+        .field label { font-size: 11px; font-weight: 600; color: var(--muted); }
+        .field input, .field select, .field textarea {
+            background: var(--surface-soft);
+            border: 1px solid var(--line-strong);
+            border-radius: 10px;
+            color: var(--ink);
             padding: 8px 10px;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 700;
             outline: none;
         }
-        
-        /* Thanh điều khiển chính trên cùng & Checkbox Đợi nhỏ gọn */
-        .control-panel {
-            position: sticky;
-            top: 0;
-            background: var(--bg-color);
-            padding: 6px 0;
-            z-index: 100;
-            border-bottom: 1px solid var(--border);
-            margin-bottom: 8px;
-        }
-        .control-top-row {
-            display: grid;
-            grid-template-columns: 2fr 2fr 1fr 1fr;
-            gap: 6px;
-            margin-bottom: 6px;
-        }
-        .control-sub-row {
-            display: flex;
-            justify-content: flex-end;
-            align-items: center;
-            padding: 0 2px;
-        }
-        .wait-checkbox-label {
-            font-size: 12px;
-            color: #c084fc;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            cursor: pointer;
-            background: rgba(139, 92, 246, 0.15);
-            padding: 4px 10px;
-            border-radius: 6px;
-            border: 1px solid rgba(139, 92, 246, 0.3);
-        }
-        .wait-checkbox-label input {
-            width: 15px;
-            height: 15px;
-            accent-color: #8b5cf6;
-            cursor: pointer;
-        }
-
-        .game-zone button {
-            padding: 10px 6px;
-            font-size: 13px;
-            font-weight: 700;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            color: white;
-            transition: opacity 0.2s;
-        }
-        .game-zone button:active { opacity: 0.8; }
-        .game-zone button:disabled { opacity: 0.4; cursor: not-allowed; }
-        
-        /* Màu nút bấm */
-        .btn-banker, .btn-long { background-color: #ef4444; }
-        .btn-player { background-color: #3b82f6; }
-        .btn-tiger { background-color: #f59e0b; color: #000; }
-        .btn-black { background-color: #334155; border: 1px solid #64748b; color: #f8fafc; }
-        
-        .btn-undo { background-color: #64748b; font-size: 12px; }
-        .btn-clear { background-color: #475569; font-size: 12px; }
-
-        /* Cards Layout */
-        .card {
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 10px;
-            margin-bottom: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-        }
-        .card h3 {
-            font-size: 11px;
-            margin-bottom: 6px;
-            color: var(--text-muted);
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 4px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        /* Khung Hướng dẫn cược nổi bật */
-        .bet-guide-box {
-            background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(16, 185, 129, 0.15));
-            border: 1px solid var(--primary);
-            border-radius: 10px;
-            padding: 10px;
-            margin-bottom: 8px;
-            text-align: center;
-        }
-        .bet-guide-title {
-            font-size: 11px;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            margin-bottom: 6px;
-        }
-        .bet-guide-content {
-            font-size: 14px;
-            font-weight: 700;
-            line-height: 1.5;
-        }
-
-        /* Hình khối (Badge) nổi bật cho cửa cược và dự đoán */
-        .badge-bet-pill {
-            display: inline-block;
-            padding: 4px 14px;
-            border-radius: 6px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.4);
-            margin: 2px 4px;
-            font-size: 15px;
-        }
-        .bg-player { background-color: #3b82f6; color: white; border: 1px solid #60a5fa; }
-        .bg-banker { background-color: #ef4444; color: white; border: 1px solid #f87171; }
-        .bg-tiger { background-color: #f59e0b; color: #000; border: 1px solid #fbbf24; }
-        .bg-black { background-color: #1e293b; color: #f8fafc; border: 2px solid #64748b; }
-        .bg-wait { background-color: #8b5cf6; color: white; border: 1px solid #a78bfa; }
-
-        /* Prediction & Method */
-        .pred-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-        }
-        .pred-box {
-            background: rgba(0,0,0,0.25);
-            padding: 8px;
-            border-radius: 8px;
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-        }
-        .pred-val {
-            font-size: 16px;
-            font-weight: 800;
-            margin-top: 4px;
-            min-height: 32px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .pp-desc {
-            font-size: 12px;
-            color: var(--warning);
-            margin-top: 4px;
-            font-weight: 700;
-        }
-
-        /* QLV Inputs */
-        .qlv-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-bottom: 6px;
-        }
-        .qlv-input-group {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-        .qlv-input-group label {
-            font-size: 11px;
-            color: var(--text-muted);
-        }
-        .qlv-input-group input, .qlv-input-group select {
-            background: rgba(0,0,0,0.3);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            color: var(--text-main);
-            padding: 6px 8px;
-            font-size: 13px;
-            font-weight: 700;
-        }
-        .qlv-actions {
-            display: flex;
-            gap: 8px;
-            margin-top: 6px;
-        }
-        .btn-reset-profit {
-            background-color: #d97706;
-            font-size: 12px;
-            padding: 8px;
-            flex: 1;
-            border-radius: 6px;
-        }
-        .btn-sound-test {
-            background-color: #2563eb;
-            font-size: 12px;
-            padding: 8px;
-            border-radius: 6px;
-        }
-
-        .discipline-banner {
-            background: rgba(245, 158, 11, 0.15);
-            border: 1px solid var(--warning);
-            border-radius: 8px;
-            padding: 8px;
-            font-size: 11px;
-            font-weight: 600;
-            color: var(--warning);
-            text-align: center;
-            margin-top: 6px;
-        }
-
-        /* Bảng Cầu Chính 6 Hàng (Big Road) & Cầu W/L */
-        .table-container {
-            overflow-x: auto;
-            width: 100%;
-            border: 1px solid var(--border);
-            background: rgba(0,0,0,0.3);
-            border-radius: 8px;
-            padding: 4px;
-            scroll-behavior: smooth;
-        }
-        .game-zone table {
-            border-collapse: collapse;
-            table-layout: fixed;
-        }
-        .game-zone td {
-            width: 26px;
-            height: 26px;
-            text-align: center;
-            vertical-align: middle;
-            border: 1px solid var(--border);
-            font-weight: 700;
-            font-size: 12px;
-        }
-        .dot {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            margin: auto;
-            color: #fff;
-            font-size: 11px;
-            font-weight: bold;
-        }
-        .dot-b, .dot-long { background-color: #ef4444; }
-        .dot-p { background-color: #3b82f6; }
-        .dot-tiger { background-color: #f59e0b; color: #000; }
-        .dot-black { background-color: #334155; color: #fff; border: 1px solid #64748b; }
-        .dot-w { background-color: #f59e0b; color: #000; font-weight: bold; }
-        .dot-l { background-color: #ef4444; color: #fff; font-weight: bold; }
-
-        /* Summary Stats Table */
-        .stats-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 12px;
-        }
-        .stats-table th, .stats-table td {
-            padding: 5px;
-            text-align: center;
-            border-bottom: 1px solid var(--border);
-        }
-        .stats-table th { color: var(--text-muted); font-weight: 600; }
-
-        /* Bảng W/L Chi tiết */
-        .wl-table-container {
-            max-height: 140px;
-            overflow-y: auto;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-        }
-        .wl-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 11px;
-        }
-        .wl-table th {
-            background: rgba(0,0,0,0.3);
-            position: sticky;
-            top: 0;
-            z-index: 10;
-            padding: 5px;
-            color: var(--text-muted);
-        }
-        .wl-table td {
-            padding: 5px;
-            text-align: center;
-            border-bottom: 1px solid var(--border);
-        }
-        .badge-w { background: rgba(16, 185, 129, 0.2); color: var(--success); font-weight: 700; padding: 2px 6px; border-radius: 4px; }
-        .badge-l { background: rgba(239, 68, 68, 0.2); color: var(--danger); font-weight: 700; padding: 2px 6px; border-radius: 4px; }
-        .badge-wait { background: rgba(139, 92, 246, 0.2); color: #c084fc; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
-
-        /* Popup Modal thông báo giữa màn hình */
-        #alertModal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.75);
-            z-index: 9999;
-            justify-content: center;
-            align-items: center;
-            padding: 16px;
-        }
-        .modal-content {
-            background: var(--card-bg);
-            border: 2px solid var(--warning);
-            border-radius: 12px;
-            padding: 16px;
-            max-width: 320px;
-            width: 100%;
-            text-align: center;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-            animation: modalScale 0.2s ease-in-out;
-        }
-        @keyframes modalScale {
-            from { transform: scale(0.9); opacity: 0; }
-            to { transform: scale(1); opacity: 1; }
-        }
-        .modal-title {
-            font-size: 15px;
-            font-weight: 800;
-            color: var(--warning);
-            margin-bottom: 6px;
-            text-transform: uppercase;
-        }
-        .modal-body {
-            font-size: 14px;
-            font-weight: 600;
-            margin-bottom: 12px;
-            line-height: 1.4;
-            color: var(--text-main);
-        }
-        .modal-btn {
-            background-color: var(--primary);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            padding: 8px 16px;
-            font-size: 13px;
-            font-weight: 700;
-            width: 100%;
-            cursor: pointer;
-        }
-
-        /* =========================================================
-           PHẦN KỶ LUẬT 21 NGÀY (ĐẶT Ở DƯỚI, NỀN SÁNG TÁCH BIỆT)
-           ========================================================= */
-        .kl21-zone, .kl21-zone[data-theme="blue"] {
-            --kl-bg: #f4f7fb;
-            --kl-surface: #ffffff;
-            --kl-surface-2: #f8fafc;
-            --kl-hero-grad: linear-gradient(160deg, #ffffff 0%, #eef5ff 100%);
-            --kl-ink: #0f172a;
-            --kl-ink-2: #475569;
-            --kl-muted: #64748b;
-            --kl-line: #e2e8f0;
-            --kl-brand: #155eef;
-            --kl-brand-soft: #eef4ff;
-            --kl-brand-line: #c7d7fe;
-            --kl-kara-bg: #fef08a;
-            --kl-kara-line: #eab308;
-            --kl-kara-ink: #713f12;
-            --kl-ok: #15803d;
-            --kl-ok-bg: #dcfce7;
-            --kl-ok-line: #86efac;
-            --kl-warn: #b45309;
-            --kl-warn-bg: #fef3c7;
-            --kl-bad: #b91c1c;
-            --kl-bad-bg: #fee2e2;
-            --kl-bad-line: #fca5a5;
-            --kl-radius: 16px;
-        }
-
-        .kl21-zone[data-theme="warm"] {
-            --kl-bg: #fbf8f1;
-            --kl-surface: #fffdf9;
-            --kl-surface-2: #f7f2e7;
-            --kl-hero-grad: linear-gradient(160deg, #fffdf9 0%, #fef3c7 100%);
-            --kl-ink: #292524;
-            --kl-ink-2: #57534e;
-            --kl-muted: #78716c;
-            --kl-line: #e7e0d2;
-            --kl-brand: #b45309;
-            --kl-brand-soft: #fef3c7;
-            --kl-brand-line: #fde68a;
-            --kl-kara-bg: #fde047;
-            --kl-kara-line: #d97706;
-            --kl-kara-ink: #451a03;
-        }
-
-        .kl21-zone[data-theme="jade"] {
-            --kl-bg: #f2f9f6;
-            --kl-surface: #ffffff;
-            --kl-surface-2: #f4fbf8;
-            --kl-hero-grad: linear-gradient(160deg, #ffffff 0%, #dcfce7 100%);
-            --kl-ink: #0f2922;
-            --kl-ink-2: #3b5950;
-            --kl-muted: #5c7a70;
-            --kl-line: #d5ebe2;
-            --kl-brand: #0f766e;
-            --kl-brand-soft: #ccfbf1;
-            --kl-brand-line: #99f6e4;
-            --kl-kara-bg: #bbf7d0;
-            --kl-kara-line: #16a34a;
-            --kl-kara-ink: #052e16;
-        }
-
-        .kl21-zone {
-            margin-top: 16px;
-            padding: 12px;
-            background: var(--kl-bg);
-            color: var(--kl-ink);
-            border: 2px solid var(--kl-brand-line);
-            border-radius: 18px;
-            line-height: 1.5;
-        }
-
-        .kl21-hero {
-            background: var(--kl-hero-grad);
-            border: 1px solid var(--kl-line);
-            border-radius: var(--kl-radius);
-            padding: 14px;
-            margin-bottom: 12px;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
-        }
-
-        .kl21-hero-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .kl21-hero-title {
-            margin: 0;
-            font-size: 18px;
-            font-weight: 800;
-            color: var(--kl-ink);
-        }
-
-        .kl21-hero-right {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .kl21-theme-dots {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            background: var(--kl-surface);
-            border: 1px solid var(--kl-line);
-            padding: 3px 6px;
-            border-radius: 999px;
-        }
-
-        .kl21-t-dot {
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            border: 1.5px solid rgba(15, 23, 42, 0.2);
-            padding: 0;
-            cursor: pointer;
-        }
-
-        .kl21-t-dot.active {
-            outline: 2px solid var(--kl-brand);
-            outline-offset: 1px;
-        }
-
-        .kl21-pill-cycle {
-            background: var(--kl-brand);
-            color: #fff;
-            font-size: 11px;
-            font-weight: 700;
-            padding: 4px 10px;
-            border-radius: 999px;
-            white-space: nowrap;
-        }
-
-        .kl21-mantra {
-            margin-top: 10px;
-            padding: 9px 12px;
-            background: #fffbeb;
-            border: 1px solid #fde68a;
-            border-radius: 11px;
-            font-size: 12.5px;
-            font-weight: 600;
-            color: #92400e;
-        }
-
-        .kl21-kpi-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 7px;
-            margin-top: 12px;
-        }
-
-        .kl21-kpi {
-            background: var(--kl-surface);
-            border: 1px solid var(--kl-line);
-            border-radius: 12px;
-            padding: 9px 5px;
-            text-align: center;
-        }
-
-        .kl21-kpi-num {
-            font-size: 16px;
-            font-weight: 800;
-            color: var(--kl-brand);
-        }
-
-        .kl21-kpi-num.pos { color: var(--kl-ok); }
-        .kl21-kpi-num.neg { color: var(--kl-bad); }
-
-        .kl21-kpi-label {
-            font-size: 10px;
-            color: var(--kl-muted);
-            margin-top: 2px;
-            font-weight: 600;
-        }
-
-        .kl21-meter {
-            margin-top: 11px;
-            height: 7px;
-            background: var(--kl-line);
-            border-radius: 999px;
-            overflow: hidden;
-        }
-
-        .kl21-meter-fill {
-            height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, var(--kl-brand), #16a34a);
-            transition: width 0.25s ease;
-        }
-
-        .kl21-card {
-            background: var(--kl-surface);
-            border: 1px solid var(--kl-line);
-            border-radius: var(--kl-radius);
-            padding: 13px;
-            margin-bottom: 12px;
-            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
-        }
-
-        .kl21-card-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            margin-bottom: 10px;
-        }
-
-        .kl21-card-title {
-            margin: 0;
-            font-size: 15px;
-            font-weight: 800;
-            color: var(--kl-ink);
-        }
-
-        .kl21-card-sub {
-            font-size: 11px;
-            color: var(--kl-muted);
-            font-weight: 600;
-        }
-
-        .kl21-day-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            background: var(--kl-surface-2);
-            border: 1px solid var(--kl-line);
-            border-radius: 12px;
-            padding: 8px 10px;
-            margin-bottom: 12px;
-        }
-
-        .kl21-day-bar strong {
-            display: block;
-            font-size: 15px;
-            text-align: center;
-            color: var(--kl-ink);
-        }
-
-        .kl21-day-bar small {
-            display: block;
-            font-size: 11px;
-            color: var(--kl-muted);
-            text-align: center;
-        }
-
-        .kl21-ritual-box {
-            background: var(--kl-brand-soft);
-            border: 1px solid var(--kl-brand-line);
-            border-radius: 12px;
-            padding: 10px 12px;
-            margin-bottom: 12px;
-        }
-
-        .kl21-ritual-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .kl21-ritual-clock {
-            font-size: 22px;
-            font-weight: 800;
-            font-variant-numeric: tabular-nums;
-            color: var(--kl-ink);
-        }
-
-        .kl21-ritual-controls {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            flex-wrap: wrap;
-        }
-
-        .kl21-zone button, .kl21-zone select, .kl21-zone input, .kl21-zone textarea {
-            font-family: inherit;
-            border-radius: 9px;
-            border: 1px solid var(--kl-line);
-            font-size: 13px;
-            color: var(--kl-ink);
-            background: var(--kl-surface);
-        }
-
-        .kl21-zone select, .kl21-zone input[type="text"], .kl21-zone textarea {
-            padding: 7px 9px;
-        }
-
-        .kl21-zone button {
-            padding: 7px 11px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .kl21-btn-primary {
-            background: var(--kl-brand) !important;
-            border-color: var(--kl-brand) !important;
-            color: #fff !important;
-        }
-
-        .kl21-btn-speak {
-            background: #0f766e !important;
-            border-color: #0f766e !important;
-            color: #fff !important;
-        }
-
-        .kl21-btn-soft {
-            background: var(--kl-surface-2) !important;
-            border-color: var(--kl-line) !important;
-            color: var(--kl-ink) !important;
-        }
-
-        .kl21-btn-danger {
-            background: var(--kl-bad-bg) !important;
-            border-color: var(--kl-bad-line) !important;
-            color: var(--kl-bad) !important;
-        }
-
-        .kl21-btn-xs {
-            padding: 4px 8px !important;
-            font-size: 11px !important;
-            border-radius: 7px !important;
-        }
-
-        .kl21-rule-item {
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            padding: 9px 10px;
-            border: 1px solid var(--kl-line);
-            border-radius: 12px;
-            margin-bottom: 8px;
-            cursor: pointer;
-            background: var(--kl-surface);
-            transition: all 0.15s ease;
-        }
-
-        .kl21-rule-item.done {
-            background: #f0fdf4;
-            border-color: var(--kl-ok-line);
-        }
-
-        .kl21-rule-item input[type="checkbox"] {
-            width: 19px;
-            height: 19px;
-            margin-top: 2px;
-            accent-color: #16a34a;
-            flex-shrink: 0;
-        }
-
-        .kl21-rule-name {
-            display: block;
-            font-size: 13.5px;
-            font-weight: 700;
-            color: var(--kl-ink);
-        }
-
-        .kl21-rule-desc {
-            display: block;
-            font-size: 11.5px;
-            color: var(--kl-muted);
-        }
-
-        .kl21-score-panel.hidden {
-            display: none;
-        }
-
-        .kl21-cfg-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            background: var(--kl-surface-2);
-            border: 1px solid var(--kl-line);
-            border-radius: 12px;
-            padding: 10px;
-            margin-bottom: 10px;
-        }
-
-        .kl21-cfg-grid label {
-            display: block;
-            font-size: 11px;
-            font-weight: 700;
-            color: var(--kl-ink-2);
-            margin-bottom: 4px;
-        }
-
-        .kl21-cfg-grid input {
-            width: 100%;
-            font-weight: 800;
-        }
-
-        .kl21-session-card {
-            border: 1px solid var(--kl-line);
-            border-radius: 13px;
-            padding: 11px;
-            margin-bottom: 11px;
-            background: var(--kl-surface);
-        }
-
-        .kl21-session-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            flex-wrap: wrap;
-            padding-bottom: 8px;
-            margin-bottom: 8px;
-            border-bottom: 1px solid var(--kl-line);
-        }
-
-        .kl21-session-title strong {
-            display: block;
-            font-size: 14px;
-            color: var(--kl-ink);
-        }
-
-        .kl21-session-title span {
-            display: block;
-            font-size: 11px;
-            color: var(--kl-muted);
-        }
-
-        .kl21-session-count-wrap {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 11.5px;
-            font-weight: 700;
-            color: var(--kl-ink-2);
-        }
-
-        .kl21-session-count-wrap select {
-            padding: 4px 7px;
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-        .kl21-sub-shift-row {
-            background: var(--kl-surface-2);
-            border: 1px solid var(--kl-line);
-            border-radius: 10px;
-            padding: 8px;
-            margin-bottom: 7px;
-        }
-
-        .kl21-sub-shift-top {
-            display: grid;
-            grid-template-columns: 58px 1fr 90px;
-            gap: 7px;
-            align-items: center;
-        }
-
-        .kl21-sub-shift-lbl {
-            font-size: 12px;
-            font-weight: 800;
-            color: var(--kl-ink);
-        }
-
-        .kl21-shift-num {
-            width: 100%;
-            text-align: right;
-            font-weight: 800;
-            padding: 6px 8px;
-        }
-
-        .kl21-shift-tag {
-            text-align: center;
-            font-size: 10.5px;
-            font-weight: 700;
-            padding: 4px;
-            border-radius: 7px;
-            background: var(--kl-surface);
-            color: var(--kl-muted);
-            border: 1px solid var(--kl-line);
-        }
-
-        .kl21-shift-tag.ok { background: var(--kl-ok-bg); color: var(--kl-ok); border-color: var(--kl-ok-line); }
-        .kl21-shift-tag.warn { background: var(--kl-warn-bg); color: var(--kl-warn); border-color: #fde68a; }
-        .kl21-shift-tag.bad { background: var(--kl-bad-bg); color: var(--kl-bad); border-color: var(--kl-bad-line); }
-
-        .kl21-shift-quick {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 6px;
-            margin-top: 6px;
-            padding-top: 6px;
-            border-top: 1px dashed var(--kl-line);
-            flex-wrap: wrap;
-        }
-
-        .kl21-shift-alert {
-            font-size: 11px;
-            font-weight: 600;
-            color: var(--kl-ink-2);
-        }
-
-        .kl21-shift-btns {
-            display: flex;
-            gap: 4px;
-            flex-wrap: wrap;
-        }
-
-        .kl21-session-subtotal {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: var(--kl-surface-2);
-            border: 1px solid var(--kl-line);
-            border-radius: 9px;
-            padding: 7px 10px;
-            margin-top: 4px;
-            font-size: 12px;
-            font-weight: 800;
-            color: var(--kl-ink);
-        }
-
-        .kl21-shift-chant-box {
-            margin-top: 8px;
-            padding-top: 8px;
-            border-top: 1px solid var(--kl-line);
-        }
-
-        .kl21-shift-chant-controls {
-            display: flex;
-            gap: 5px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-
-        .kl21-shift-chant-controls select {
-            flex: 1;
-            min-width: 140px;
-            font-size: 12px;
-            padding: 5px 7px;
-            font-weight: 600;
-        }
-
-        .kl21-kara-box {
-            margin-top: 7px;
-            background: var(--kl-surface-2);
-            border: 1px solid var(--kl-line);
-            border-radius: 10px;
-            padding: 8px 9px;
-            max-height: 155px;
-            overflow-y: auto;
-            scroll-behavior: smooth;
-        }
-
-        .kl21-kara-line {
-            padding: 4px 7px;
-            margin-bottom: 3px;
-            border-radius: 7px;
-            font-size: 13px;
-            line-height: 1.5;
-            color: var(--kl-ink-2);
-            border-left: 3px solid transparent;
-            cursor: pointer;
-            transition: all 0.16s ease;
-        }
-
-        .kl21-kara-line:hover {
-            background: rgba(15, 23, 42, 0.04);
-        }
-
-        .kl21-kara-line:last-child {
-            margin-bottom: 0;
-        }
-
-        .kl21-kara-line.spoken {
-            color: var(--kl-ink);
-            opacity: 0.78;
-        }
-
-        .kl21-kara-line.active {
-            background: var(--kl-kara-bg);
-            color: var(--kl-kara-ink);
-            font-weight: 700;
-            border-left-color: var(--kl-kara-line);
-            transform: translateX(2px);
-        }
-
-        .kl21-shift-chant-edit {
-            display: none;
-            margin-top: 7px;
-        }
-
-        .kl21-shift-chant-edit textarea {
-            width: 100%;
-            min-height: 92px;
-            font-size: 12px;
-            line-height: 1.45;
-            margin-bottom: 5px;
-        }
-
-        .kl21-day-summary {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: var(--kl-brand-soft);
-            border: 1px solid var(--kl-brand-line);
-            border-radius: 12px;
-            padding: 10px 12px;
-            margin-top: 8px;
-            font-size: 13px;
-            font-weight: 800;
-            color: var(--kl-ink);
-        }
-
-        .kl21-note-box {
-            display: flex;
-            gap: 8px;
-            margin-top: 10px;
-        }
-
-        .kl21-note-box input {
-            flex: 1;
-        }
-
-        .kl21-day-actions {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-            margin-top: 10px;
-        }
-
-        .kl21-week-block {
-            margin-bottom: 10px;
-        }
-
-        .kl21-week-title {
-            font-size: 11.5px;
-            font-weight: 800;
-            color: var(--kl-ink-2);
-            margin-bottom: 5px;
-            display: flex;
-            justify-content: space-between;
-        }
-
-        .kl21-week-row {
+        .field textarea { font-weight: 500; resize: vertical; min-height: 68px; line-height: 1.45; }
+        .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--blue); background: var(--surface); }
+        .qlv-actions { display: flex; gap: 8px; }
+        .btn-soft {
+            border: 1px solid var(--line-strong); background: var(--surface-soft); color: var(--ink);
+            border-radius: 10px; padding: 9px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+        }
+        .btn-reset {
+            flex: 1; border: none; background: #0f172a; color: #fff;
+            border-radius: 10px; padding: 9px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+        }
+        .discipline-note {
+            margin-top: 9px; padding: 9px 12px; border-radius: 11px;
+            background: var(--surface-soft); border: 1px solid var(--line);
+            font-size: 12px; font-weight: 600; color: var(--muted); text-align: center;
+        }
+        .discipline-note.active-wait { background: var(--violet-soft); border-color: #ddd6fe; color: var(--violet); }
+
+        /* 21-day discipline & journal */
+        .days-grid {
             display: grid;
             grid-template-columns: repeat(7, 1fr);
             gap: 6px;
+            margin-bottom: 10px;
         }
-
-        .kl21-cell {
-            aspect-ratio: 1 / 1;
-            border-radius: 10px;
-            border: 1px solid var(--kl-line);
-            background: var(--kl-surface-2);
-            color: var(--kl-ink);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            font-size: 13px;
-            font-weight: 800;
-            cursor: pointer;
-            padding: 2px;
-        }
-
-        .kl21-cell.selected {
-            outline: 2px solid var(--kl-brand);
-            outline-offset: 1px;
-        }
-
-        .kl21-cell.ok { background: var(--kl-ok-bg); border-color: #4ade80; color: #14532d; }
-        .kl21-cell.warn { background: var(--kl-warn-bg); border-color: #fbbf24; color: #78350f; }
-        .kl21-cell.bad { background: var(--kl-bad-bg); border-color: #f87171; color: #7f1d1d; }
-
-        .kl21-cell small {
-            font-size: 9px;
-            font-weight: 700;
-            margin-top: 1px;
-        }
-
-        .kl21-legend {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            font-size: 11px;
-            color: var(--kl-muted);
-            margin-top: 4px;
-        }
-
-        .kl21-swatch {
-            display: inline-block;
-            width: 10px;
-            height: 10px;
-            border-radius: 3px;
-            margin-right: 4px;
-            vertical-align: middle;
-        }
-
-        .kl21-tool-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-top: 12px;
-        }
-
-        .kl21-profile-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-        }
-
-        .kl21-profile-row label {
-            display: block;
-            font-size: 11px;
-            font-weight: 700;
-            color: var(--kl-ink-2);
-            margin-bottom: 4px;
-        }
-
-        .kl21-profile-row input, .kl21-profile-row select {
-            width: 100%;
-        }
-
-        .kl21-env-bar {
-            margin-top: 8px;
-            padding: 7px 10px;
+        .day-btn {
+            height: 34px;
             border-radius: 9px;
-            background: var(--kl-surface-2);
-            border: 1px dashed var(--kl-line);
-            font-size: 11px;
-            color: var(--kl-ink-2);
+            border: 1px solid var(--line-strong);
+            background: var(--surface-soft);
+            color: var(--ink);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .day-btn.done {
+            background: var(--green);
+            border-color: var(--green);
+            color: #fff;
+        }
+        .journal-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            flex-wrap: wrap;
+            margin-top: 8px;
         }
+        .journal-status { font-size: 11px; color: var(--muted); font-weight: 600; }
 
-        .kl21-drawer {
-            display: none;
-            margin-top: 10px;
-            padding-top: 10px;
-            border-top: 1px solid var(--kl-line);
+        /* Dock 4 nút P / B / XÓA 1 / HẾT */
+        .control-panel {
+            position: fixed !important; bottom: 0 !important; left: 0 !important; right: 0 !important;
+            margin: 0 auto !important; width: 100% !important; max-width: 660px !important;
+            background: rgba(255, 255, 255, 0.96) !important; backdrop-filter: blur(12px);
+            padding: 8px 10px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+            z-index: 9999 !important; border-top: 1px solid var(--line) !important; box-shadow: var(--shadow-dock) !important;
         }
-
-        .kl21-drawer textarea {
-            width: 100%;
-            height: 84px;
-            font-size: 11px;
-            margin-bottom: 6px;
+        .control-sub-row {
+            display: flex !important; align-items: center !important; justify-content: space-between !important;
+            gap: 8px !important; margin-bottom: 8px !important;
         }
-
-        details.kl21-guide-box {
-            background: var(--kl-surface);
-            border: 1px solid var(--kl-line);
-            border-radius: var(--kl-radius);
-            padding: 12px 14px;
+        .streak-pill {
+            font-size: 11px; font-weight: 700; color: var(--ink);
+            background: var(--surface-soft); border: 1px solid var(--line);
+            padding: 4px 10px; border-radius: 999px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
-
-        details.kl21-guide-box summary {
-            font-size: 14px;
-            font-weight: 800;
-            color: var(--kl-ink);
-            cursor: pointer;
-            list-style: none;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+        .streak-pill.hit { background: var(--violet-soft); border-color: #ddd6fe; color: var(--violet); }
+        .wait-toggle {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 12px; font-weight: 700; color: var(--violet);
+            background: var(--violet-soft); border: 1px solid #ddd6fe;
+            padding: 4px 10px; border-radius: 999px; cursor: pointer; flex-shrink: 0;
         }
+        .wait-toggle input { width: 15px; height: 15px; accent-color: var(--violet); cursor: pointer; }
 
-        .kl21-guide-content {
-            margin-top: 10px;
-            font-size: 12.5px;
-            color: var(--kl-ink-2);
+        .control-top-row {
+            display: grid !important; grid-template-columns: 1.55fr 1.55fr 0.85fr 0.85fr !important; gap: 7px !important;
         }
-
-        .kl21-guide-content ul {
-            margin: 6px 0 10px 18px;
-            padding: 0;
+        .control-panel .control-top-row button {
+            height: 64px !important; min-height: 64px !important; border: none !important; border-radius: 14px !important;
+            font-size: 18px !important; font-weight: 800 !important; color: #fff !important; cursor: pointer !important;
+            letter-spacing: 0.02em; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14) !important;
+            transition: transform 0.08s ease, opacity 0.15s ease;
         }
+        .control-panel .control-top-row button:active { transform: scale(0.97); }
+        .control-panel .control-top-row button:disabled { opacity: 0.4; cursor: not-allowed; }
 
-        .kl21-guide-content li {
-            margin-bottom: 5px;
+        .btn-player { background: var(--blue) !important; }
+        .btn-banker, .btn-long { background: var(--red) !important; }
+        .btn-tiger { background: var(--amber) !important; }
+        .btn-black { background: #1e293b !important; }
+        .btn-undo { background: #475569 !important; font-size: 13px !important; }
+        .btn-clear { background: #e11d48 !important; font-size: 13px !important; }
+
+        /* Modal */
+        #alertModal {
+            display: none; position: fixed; inset: 0;
+            background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(4px);
+            z-index: 10000; align-items: center; justify-content: center; padding: 16px;
         }
-
-        .kl21-guide-contact {
-            padding-top: 8px;
-            border-top: 1px dashed var(--kl-line);
-            font-size: 11.5px;
-            color: var(--kl-muted);
+        .modal-card {
+            background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+            padding: 18px; max-width: 330px; width: 100%; text-align: center;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
+        }
+        .modal-card h4 { font-size: 13px; font-weight: 800; color: var(--violet); text-transform: uppercase; letter-spacing: 0.05em; }
+        .modal-card p { font-size: 14px; font-weight: 600; color: var(--ink); margin: 10px 0 14px; line-height: 1.45; }
+        .modal-card button {
+            width: 100%; border: none; border-radius: 12px; padding: 10px;
+            background: var(--ink); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer;
         }
     </style>
 </head>
 <body>
 <div class="game-zone">
-    <!-- Popup Modal Thông Báo -->
     <div id="alertModal">
-        <div class="modal-content">
-            <div class="modal-title" id="modalTitleText">⏰ Nhắc Nhở Kỷ Luật</div>
-            <div class="modal-body" id="modalMessageText">Nội dung thông báo...</div>
-            <button class="modal-btn" onclick="closeAlertModal()">Đã hiểu</button>
+        <div class="modal-card">
+            <h4 id="modalTitleText">Nhắc nhở kỷ luật</h4>
+            <p id="modalMessageText"></p>
+            <button onclick="closeAlertModal()">Đã hiểu</button>
         </div>
     </div>
 
-    <header>
-        <h1 id="appTitle">Multi-Game Tracker & QLV</h1>
-        <p>Phân tích Cầu Bệt, Đợi Ván & Kỷ Luật</p>
-    </header>
-
-    <!-- THANH CHỌN GAME DẠNG LIST DROPDOWN GỌN GÀNG -->
-    <div class="game-select-box">
-        <label>🎮 Chọn trò chơi theo dõi</label>
-        <select id="gameSelect" onchange="switchGame(this.value)">
-            <option value="bacc">♠️ Baccarat (Player / Banker)</option>
-            <option value="longho">🐉 Long Hổ (Long / Hổ)</option>
-            <option value="chanle1">⚪ Chẵn Lẻ 1 (C: Xanh, L: Đỏ)</option>
-            <option value="chanle2">🔴 Chẵn Lẻ 2 (C: Đỏ, L: Xanh)</option>
-            <option value="rolet">🎡 Roulette (R: Đỏ, B: Đen)</option>
+    <div class="topbar">
+        <div class="brand">
+            <h1 id="appTitle">Baccarat Tracker</h1>
+            <p>Auto-wait LLL / LWL · QLV</p>
+        </div>
+        <select id="gameSelect" class="game-select" onchange="switchGame(this.value)">
+            <option value="bacc">Baccarat</option>
+            <option value="longho">Long Hổ</option>
+            <option value="chanle1">Chẵn Lẻ 1</option>
+            <option value="chanle2">Chẵn Lẻ 2</option>
+            <option value="rolet">Roulette</option>
         </select>
     </div>
 
-    <!-- Thanh điều khiển chính trên cùng -->
-    <div class="control-panel">
-        <div class="control-top-row">
-            <button id="btnLeft" class="btn-player" onclick="addRecord('left')">Player (P)</button>
-            <button id="btnRight" class="btn-banker" onclick="addRecord('right')">Banker (B)</button>
-            <button class="btn-undo" onclick="undoRecord()">Xóa 1</button>
-            <button class="btn-clear" onclick="clearAll()">Xóa hết</button>
+    <div class="hero-card">
+        <div class="hero-top">
+            <span class="hero-label" id="currentHandTitle">Tay #1</span>
+            <span class="pp-pill" id="methodDisplay">Chờ dữ liệu</span>
         </div>
-        <div class="control-sub-row">
-            <label class="wait-checkbox-label">
-                <input type="checkbox" id="waitCheckbox"> Đợi (Nghỉ ván này)
-            </label>
-        </div>
-    </div>
-
-    <!-- KHUNG HƯỚNG DẪN CƯỢC -->
-    <div class="bet-guide-box">
-        <div class="bet-guide-title" id="currentHandTitle">🎯 HƯỚNG DẪN CƯỢC TAY THỨ #1</div>
-        <div class="bet-guide-content" id="currentBetInstruction">Chờ nhập dữ liệu (&gt;= 2 tay)</div>
-    </div>
-
-    <!-- TỔNG QUAN W/L & LÃI LỖ -->
-    <div class="card">
-        <h3>📊 Thống Kê Tổng Quan & Lãi Lỗ</h3>
-        <table class="stats-table">
-            <thead>
-                <tr>
-                    <th>Tổng tay</th>
-                    <th>Thắng</th>
-                    <th>Thua</th>
-                    <th>Lãi/Lỗ Thực Tế</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td id="statTotal">0</td>
-                    <td style="color: var(--success); font-weight: 700;" id="statWins">0</td>
-                    <td style="color: var(--danger); font-weight: 700;" id="statLosses">0</td>
-                    <td id="statProfit" style="font-weight: 700;">0k</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-
-    <!-- Khung Dự đoán & Phương pháp -->
-    <div class="card">
-        <div class="pred-grid">
-            <div class="pred-box">
-                <div style="font-size: 11px; color: var(--text-muted);">🔮 DỰ ĐOÁN TIẾP THEO</div>
-                <div class="pred-val" id="predictionDisplay">--</div>
-            </div>
-            <div class="pred-box">
-                <div style="font-size: 11px; color: var(--text-muted);">⚙️ PHƯƠNG PHÁP (PP)</div>
-                <div class="pp-desc" id="methodDisplay">Chờ dữ liệu</div>
+        <div class="hero-main">
+            <div id="predictionDisplay" class="pick-chip pick-muted num">Chờ &ge; 2 tay</div>
+            <div class="stake-meta">
+                <div class="step" id="stepInfoText">Cấp 1</div>
+                <div class="amount num" id="stakeAmountText">0k</div>
             </div>
         </div>
+        <div id="alertStrip" class="alert-strip"></div>
     </div>
 
-    <!-- BẢNG CẦU CHÍNH 6 HÀNG (BIG ROAD) -->
-    <div class="card">
-        <h3 id="mainRoadTitle">📊 Bảng Cầu Chính (Big Road - 6 Hàng)</h3>
-        <div class="table-container" id="containerMain">
-            <table id="mainTable"></table>
-        </div>
+    <div class="kpi-grid num">
+        <div class="kpi-box"><div class="k">Tổng tay</div><div class="v" id="statTotal">0</div></div>
+        <div class="kpi-box"><div class="k">Thắng</div><div class="v pos" id="statWins">0</div></div>
+        <div class="kpi-box"><div class="k">Thua</div><div class="v neg" id="statLosses">0</div></div>
+        <div class="kpi-box"><div class="k">Lãi / Lỗ</div><div class="v" id="statProfit">0k</div></div>
     </div>
 
-    <!-- BẢNG CẦU W/L 6 HÀNG (W: Vàng, L: Đỏ) -->
     <div class="card">
-        <h3>📊 Bảng Cầu W/L (6 Hàng - W: Vàng, L: Đỏ)</h3>
-        <div class="table-container" id="containerWLRoad">
-            <table id="wlRoadTable"></table>
-        </div>
+        <div class="card-head"><h3>Big Road</h3><span class="card-sub">6 hàng</span></div>
+        <div class="road-wrap" id="containerMain"><table id="mainTable"></table></div>
     </div>
 
-    <!-- Bảng W/L Chi tiết -->
     <div class="card">
-        <h3>📋 Bảng W/L Chi Tiết (Theo Dõi Từng Phiên)</h3>
-        <div class="wl-table-container">
-            <table class="wl-table">
-                <thead>
-                    <tr>
-                        <th>Tay số</th>
-                        <th>Thực tế bàn</th>
-                        <th>Dự đoán</th>
-                        <th>Kết quả W/L</th>
-                    </tr>
-                </thead>
-                <tbody id="wlTableBody">
-                    <tr>
-                        <td colspan="4" style="color: var(--text-muted);">Chưa có dữ liệu lịch sử...</td>
-                    </tr>
-                </tbody>
+        <div class="card-head"><h3>Cầu W / L</h3><span class="card-sub">W · L</span></div>
+        <div class="road-wrap" id="containerWLRoad"><table id="wlRoadTable"></table></div>
+    </div>
+
+    <div class="card">
+        <div class="card-head"><h3>Lịch sử phiên</h3><span class="card-sub">Chi tiết</span></div>
+        <div class="wl-scroll">
+            <table class="wl-table num">
+                <thead><tr><th>#</th><th>Thực tế</th><th>Dự đoán</th><th>W/L</th></tr></thead>
+                <tbody id="wlTableBody"><tr><td colspan="4" style="color:var(--muted);">Chưa có dữ liệu</td></tr></tbody>
             </table>
         </div>
     </div>
 
-    <!-- QUẢN LÝ VỐN (QLV) & DÃY VÀO TIỀN -->
     <div class="card">
-        <h3>💰 Quản Lý Vốn & Dãy Cược (Đơn vị: k)</h3>
+        <div class="card-head"><h3>Quản lý vốn</h3><span class="card-sub">Đơn vị k</span></div>
         <div class="qlv-grid">
-            <div class="qlv-input-group">
-                <label>Min Sòng (k)</label>
-                <input type="number" id="minStake" value="10" oninput="autoCalculateStopLoss()">
-            </div>
-            <div class="qlv-input-group">
-                <label>Chọn Preset Nhanh</label>
+            <div class="field"><label>Min sòng (k)</label><input type="number" id="minStake" value="10" oninput="autoCalculateStopLoss()"></div>
+            <div class="field">
+                <label>Dãy cược</label>
                 <select id="stepPreset" onchange="selectStepPreset()">
-                    <option value="bcr2win" selected>BCR 2 Lệnh Win (15 cấp)</option>
-                    <option value="1,2,5,11,23,48">Ct: 1, 2, 5, 11, 23, 48</option>
-                    <option value="1,3,7,15,31,63">Ct: 1, 3, 7, 15, 31, 63</option>
+                    <option value="bcr2win" selected>BCR 2 Win (15 cấp)</option>
+                    <option value="1,2,5,11,23,48">1, 2, 5, 11, 23, 48</option>
+                    <option value="1,3,7,15,31,63">1, 3, 7, 15, 31, 63</option>
                     <option value="fib">Fibonacci</option>
-                    <option value="custom">✏️ Nhập công thức lệnh tùy ý</option>
+                    <option value="custom">Tùy chỉnh</option>
                 </select>
             </div>
         </div>
-        <div class="qlv-input-group" style="margin-bottom: 6px;">
-            <label id="stepsInputLabel">Dãy Cược (Có thể xóa bớt cấp hoặc nhập công thức tùy ý)</label>
-            <input type="text" id="stepsInput" value="10,10,20,30,40,50,70,90,120,160,220,300,400,550,750" placeholder="Ví dụ: 1,2,4,8,16,32" oninput="onStepsManualInput()">
+        <div class="field" style="margin-bottom:9px;">
+            <label>Công thức lệnh</label>
+            <input type="text" id="stepsInput" value="10,10,20,30,40,50,70,90,120,160,220,300,400,550,750" oninput="onStepsManualInput()">
         </div>
         <div class="qlv-grid">
-            <div class="qlv-input-group">
-                <label>Mục Tiêu Chốt Lãi (k)</label>
-                <input type="number" id="targetProfit" value="150" onchange="saveAndRender()">
-            </div>
-            <div class="qlv-input-group">
-                <label>Ngưỡng Cắt Lỗ (Tự động tính)</label>
-                <input type="number" id="stopLoss" value="2820" onchange="saveAndRender()">
-            </div>
+            <div class="field"><label>Target chốt lãi (k)</label><input type="number" id="targetProfit" value="150" onchange="saveAndRender()"></div>
+            <div class="field"><label>Cắt lỗ (k)</label><input type="number" id="stopLoss" value="2820" onchange="saveAndRender()"></div>
         </div>
         <div class="qlv-actions">
-            <button class="btn-reset-profit" onclick="resetProfit()">🔄 Reset Lãi Phiên Về 0 & Mở Khóa</button>
-            <button class="btn-sound-test" onclick="playAlertSound()">🔊 Test Âm Thanh</button>
+            <button class="btn-reset" onclick="resetProfit()">Reset lãi &amp; mở khóa</button>
+            <button class="btn-soft" onclick="playAlertSound()">Test âm</button>
         </div>
-        <div class="discipline-banner" id="disciplineBanner">
-            🛡️ Kỷ luật thép: Đúng, Đủ, Đều, thắng ít là thắng, còn hơn thua nhiều!
-        </div>
+        <div class="discipline-note" id="disciplineBanner">Đúng, Đủ, Đều — thắng ít là thắng, còn hơn thua nhiều.</div>
     </div>
 
-    <!-- HƯỚNG DẪN SỬ DỤNG CỦA PHẦN GAME (TÍCH MỞ KHI CẦN) -->
-    <div class="guide-card">
-        <div class="guide-toggle-row">
-            <label class="guide-toggle-label">
-                <input type="checkbox" id="toggleGuideCheckbox" onchange="toggleGuidePanel()">
-                📖 Mở hướng dẫn sử dụng Game & QLV (tích để xem)
-            </label>
-        </div>
-        <div class="guide-body" id="guideBody">
-            <ul class="guide-steps">
-                <li><span class="guide-step-num">Bước 1</span> <strong>Đầu tiên:</strong> Mở tool.</li>
-                <li><span class="guide-step-num">Bước 2</span> <strong>Thứ hai:</strong> Chọn game cần chơi.</li>
-                <li><span class="guide-step-num">Bước 3</span> <strong>Thứ ba:</strong> Vuốt xuống phần quản lý vốn, chọn min sòng, chọn target nghỉ, chọn công thức vào tiền.</li>
-                <li><span class="guide-step-num">Bước 4</span> <strong>Thứ tư:</strong> Nhập kết quả theo bảng chính.</li>
-                <li><span class="guide-step-num">Bước 5</span> <strong>Thứ năm:</strong> Xem kỷ luật thép và xem thông báo.</li>
-                <li><span class="guide-step-num">Bước 6</span> <strong>Thứ sáu:</strong> Liên hệ FB: ghepsotunhien@gmail.com, Telegram :@sohoc_thanbi</li>
-            </ul>
-            <div class="guide-quick-actions">
-                <button type="button" class="guide-action-btn" onclick="viewSteelDiscipline()">🛡️ Xem kỷ luật thép</button>
-                <button type="button" class="guide-action-btn notice-btn" onclick="viewCurrentNotice()">🔔 Xem thông báo</button>
+    <div class="card">
+        <div class="card-head"><h3>Kỷ luật 21 ngày</h3><span class="card-sub num" id="daysProgressText">0 / 21 ngày</span></div>
+        <div class="days-grid num" id="daysGrid"></div>
+        <div class="field">
+            <label for="journalDate">Nhật ký ngày</label>
+            <div class="qlv-grid" style="margin-bottom:6px;">
+                <input type="date" id="journalDate" onchange="loadJournalForDate()">
+                <button type="button" class="btn-soft" onclick="saveJournalEntry()">Lưu nhật ký</button>
             </div>
+            <textarea id="journalText" placeholder="Ghi lại cảm xúc, tuân thủ target/cắt lỗ, lý do nghỉ hoặc vào lệnh..."></textarea>
+        </div>
+        <div class="journal-row">
+            <span class="journal-status" id="journalStatus">Chưa lưu</span>
+            <button type="button" class="btn-soft" onclick="reset21Days()">Xóa mốc 21 ngày</button>
         </div>
     </div>
 </div>
 
-<!-- =========================================================
-     PHẦN KỶ LUẬT 21 NGÀY (NẰM NGAY PHÍA DƯỚI KHUNG GAME)
-     ========================================================= -->
-<div class="kl21-zone" id="kl21Zone" data-theme="blue">
-    <header class="kl21-hero">
-        <div class="kl21-hero-top">
-            <h2 class="kl21-hero-title">Kỷ Luật 21 Ngày</h2>
-            <div class="kl21-hero-right">
-                <div class="kl21-theme-dots" title="Đổi tông nền sáng">
-                    <button type="button" class="kl21-t-dot" id="kl_th_blue" style="background:#dbeafe;" onclick="klSetTheme('blue')" title="Sáng Xanh"></button>
-                    <button type="button" class="kl21-t-dot" id="kl_th_warm" style="background:#fef3c7;" onclick="klSetTheme('warm')" title="Kem Ấm"></button>
-                    <button type="button" class="kl21-t-dot" id="kl_th_jade" style="background:#ccfbf1;" onclick="klSetTheme('jade')" title="Ngọc Tĩnh"></button>
-                </div>
-                <span class="kl21-pill-cycle" id="klCycleBadge">Chu kỳ #1</span>
-            </div>
-        </div>
-        <div class="kl21-mantra" id="klMantraBox">"Đúng – Đủ – Đều: Thắng ít là thắng, còn hơn thua nhiều."</div>
-
-        <div class="kl21-kpi-grid">
-            <div class="kl21-kpi">
-                <div class="kl21-kpi-num" id="klKpiDone">0/21</div>
-                <div class="kl21-kpi-label">Ngày chuẩn</div>
-            </div>
-            <div class="kl21-kpi">
-                <div class="kl21-kpi-num" id="klKpiStreak">0</div>
-                <div class="kl21-kpi-label">Chuỗi đều</div>
-            </div>
-            <div class="kl21-kpi">
-                <div class="kl21-kpi-num" id="klKpiMorning">0</div>
-                <div class="kl21-kpi-label">Sáng kinh</div>
-            </div>
-            <div class="kl21-kpi">
-                <div class="kl21-kpi-num" id="klKpiSum">0</div>
-                <div class="kl21-kpi-label">Tổng 21 ngày</div>
-            </div>
-        </div>
-
-        <div class="kl21-meter">
-            <div class="kl21-meter-fill" id="klMeterFill"></div>
-        </div>
-    </header>
-
-    <!-- Daily Ritual & 4 Rules -->
-    <section class="kl21-card">
-        <div class="kl21-day-bar">
-            <button type="button" class="kl21-btn-soft" onclick="klStepDay(-1)">◀ Trước</button>
-            <div>
-                <strong id="klDayHeading">Ngày 1 / 21</strong>
-                <small id="klDaySub">Chưa ghi nhận giờ đọc kinh sáng</small>
-            </div>
-            <button type="button" class="kl21-btn-soft" onclick="klStepDay(1)">Sau ▶</button>
-        </div>
-
-        <div class="kl21-ritual-box">
-            <div class="kl21-ritual-top">
-                <div>
-                    <div style="font-size:11px;font-weight:700;color:var(--kl-ink-2);">Đồng hồ tĩnh tâm buổi sáng</div>
-                    <div class="kl21-ritual-clock" id="klClockView">10:00</div>
-                </div>
-                <div class="kl21-ritual-controls">
-                    <select id="klClockMins" onchange="klResetClock()">
-                        <option value="5">5p</option>
-                        <option value="10" selected>10p</option>
-                        <option value="15">15p</option>
-                        <option value="20">20p</option>
-                    </select>
-                    <button type="button" class="kl21-btn-primary" id="klClockStartBtn" onclick="klToggleClock()">Bắt đầu</button>
-                    <button type="button" class="kl21-btn-soft" onclick="klResetClock()">Đặt lại</button>
-                    <select id="klGlobalRateSelect" title="Tốc độ loa" onchange="klChangeSpeechRate(this.value)">
-                        <option value="0.8">Loa 0.8x</option>
-                        <option value="0.95" selected>Loa 0.95x</option>
-                        <option value="1.1">Loa 1.1x</option>
-                    </select>
-                    <button type="button" class="kl21-btn-soft" onclick="stopKl21Speak()">Tắt loa</button>
-                </div>
-            </div>
-            <div style="margin-top:6px;font-size:11px;color:var(--kl-ink-2);display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-                <span id="klLoaStatus">Chạm vào dòng bất kỳ trong khung karaoke để loa đọc ngay từ dòng đó</span>
-                <button type="button" class="kl21-btn-soft kl21-btn-xs" onclick="klMarkMorningDoneNow()">Xác nhận xong sáng</button>
-            </div>
-        </div>
-
-        <div id="klRulesList"></div>
-    </section>
-
-    <!-- Sessions (Morning / Noon / Evening) with 1..5 Sub-shifts + Karaoke -->
-    <section class="kl21-card">
-        <div class="kl21-card-head">
-            <h3 class="kl21-card-title">Sáng – Trưa – Tối & Ca nhỏ (Ngày <span id="klShiftDayNo">1</span>)</h3>
-            <div style="display:flex;align-items:center;gap:6px;">
-                <button type="button" class="kl21-btn-soft kl21-btn-xs" id="klToggleScoreBtn" onclick="klToggleScorePanel()">Ẩn/Hiện điểm ca</button>
-            </div>
-        </div>
-
-        <div class="kl21-score-panel" id="klScorePanel">
-            <div class="kl21-cfg-grid">
-                <div>
-                    <label>Target chuẩn mỗi ca (+)</label>
-                    <input type="text" inputmode="decimal" id="klCfgTarget" value="100" oninput="klUpdateConfig()">
-                </div>
-                <div>
-                    <label>Giới hạn chốt âm (-)</label>
-                    <input type="text" inputmode="decimal" id="klCfgStop" value="500" oninput="klUpdateConfig()">
-                </div>
-            </div>
-        </div>
-
-        <div id="klSessionsContainer"></div>
-
-        <div class="kl21-score-panel" id="klScoreSummaryPanel">
-            <div class="kl21-day-summary">
-                <span>Tổng kết Ngày <span id="klSumDayNo">1</span>:</span>
-                <span id="klSumDayVal">0 / Mục tiêu 900</span>
-            </div>
-        </div>
-
-        <div class="kl21-note-box">
-            <input type="text" id="klDayNoteInput" placeholder="Ghi chú ngắn trong ngày (tâm trạng, mốc dừng ca, bài học)..." oninput="klUpdateNote()">
-        </div>
-
-        <div class="kl21-day-actions">
-            <button type="button" class="kl21-btn-danger" onclick="klFlagBadDay()">Đánh dấu phạm quy (Đỏ)</button>
-            <button type="button" class="kl21-btn-soft" onclick="klResetSelectedDay()">Xóa dữ liệu ngày này</button>
-        </div>
-    </section>
-
-    <!-- 21-Day Map -->
-    <section class="kl21-card">
-        <div class="kl21-card-head">
-            <h3 class="kl21-card-title">Bản đồ 21 ngày</h3>
-            <span class="kl21-card-sub">Chạm ô để chọn ngày</span>
-        </div>
-
-        <div id="klWeeksContainer"></div>
-
-        <div class="kl21-legend">
-            <span><i class="kl21-swatch" style="background:#4ade80;"></i>Đạt chuẩn</span>
-            <span><i class="kl21-swatch" style="background:#fbbf24;"></i>Chưa đủ</span>
-            <span><i class="kl21-swatch" style="background:#f87171;"></i>Phạm quy</span>
-            <span><i class="kl21-swatch" style="background:#e2e8f0;"></i>Trống</span>
-        </div>
-
-        <div class="kl21-tool-row">
-            <button type="button" class="kl21-btn-soft" onclick="klCopyReport()">Sao chép báo cáo</button>
-            <button type="button" class="kl21-btn-soft" onclick="klToggleDrawer('klBackupDrawer')">Sao lưu / Khôi phục</button>
-            <button type="button" class="kl21-btn-soft" onclick="klToggleDrawer('klProfileDrawer')">Dấu sâu & Lưu trữ</button>
-            <button type="button" class="kl21-btn-danger" onclick="klNewCycle()">Chu kỳ 21 ngày mới</button>
-        </div>
-
-        <div class="kl21-drawer" id="klBackupDrawer">
-            <textarea id="klJsonBox" placeholder="Dán mã JSON để khôi phục chuỗi 21 ngày của bạn..."></textarea>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="kl21-btn-primary" onclick="klExportJson()">Lấy mã JSON hiện tại</button>
-                <button type="button" class="kl21-btn-soft" onclick="klImportJson()">Khôi phục từ JSON</button>
-            </div>
-        </div>
-
-        <div class="kl21-drawer" id="klProfileDrawer">
-            <div class="kl21-profile-row">
-                <div>
-                    <label>Dấu sâu / Mã hồ sơ riêng</label>
-                    <input type="text" id="klProfileInput" onchange="klSwitchProfile()">
-                </div>
-                <div>
-                    <label>Chế độ lưu dữ liệu</label>
-                    <select id="klModeSelect" onchange="klSwitchMode()">
-                        <option value="auto">Tự động (TG Cloud + Máy)</option>
-                        <option value="local">Chỉ lưu trên máy này</option>
-                        <option value="session">Tạm thời (Không lưu lâu dài)</option>
-                    </select>
-                </div>
-            </div>
-            <div class="kl21-env-bar">
-                <span id="klEnvStatus">Đang khởi tạo...</span>
-                <button type="button" class="kl21-btn-soft kl21-btn-xs" onclick="klNewDeviceProfile()">Đổi mã máy mới</button>
-            </div>
-            <div style="margin-top:6px;font-size:11px;color:var(--kl-muted);">
-                Lưu ý: Mỗi trình duyệt (Chrome, Zalo, Telegram) lưu bộ nhớ riêng. Khi chuyển app/máy, hãy dùng <strong>Lấy mã JSON hiện tại</strong> để mang chuỗi 21 ngày sang nơi khác.
-            </div>
-        </div>
-    </section>
-
-    <!-- Collapsible User Guide -->
-    <details class="kl21-guide-box">
-        <summary>
-            <span>Hướng dẫn sử dụng nhanh Kỷ Luật 21 Ngày (30 giây)</span>
-            <span style="font-size:11px;color:var(--kl-muted);">Bấm để mở/thu gọn</span>
-        </summary>
-        <div class="kl21-guide-content">
-            <ul>
-                <li><strong>Nhập số lẻ / số âm tùy ý:</strong> Gõ trực tiếp mọi số (ví dụ <code>37</code>, <code>64.5</code>, <code>-125</code>) hoặc bấm nhanh <code>+100</code>, <code>+50</code>, <code>0</code>, <code>+/-</code> mà không bị nhảy con trỏ.</li>
-                <li><strong>Chia ca nhỏ 1–5 ca mỗi buổi:</strong> Chọn 1 đến 5 ca nhỏ cho mỗi buổi Sáng – Trưa – Tối, mặc định target <strong>+100</strong>/ca và chốt âm <strong>-500</strong>.</li>
-                <li><strong>Karaoke chạm dòng nào đọc dòng đó:</strong> Bấm <em>🔊 Karaoke</em> hoặc chạm thẳng vào dòng bất kỳ để loa đọc từ dòng đó và tự cuộn theo. Nếu webview không phát loa, hãy mở bằng <strong>Chrome</strong>.</li>
-                <li><strong>Giữ chuỗi khi đổi thiết bị:</strong> Vào <em>Sao lưu / Khôi phục</em> lấy mã JSON hoặc đặt <em>Dấu sâu / Mã hồ sơ riêng</em> rõ ràng.</li>
-            </ul>
-            <div class="kl21-guide-contact">
-                Hỗ trợ & cộng đồng: Telegram <strong>@sohoc_thanbi</strong> • Email: <strong>ghepsotunhien@gmail.com</strong>
-            </div>
-        </div>
-    </details>
+<div class="control-panel">
+    <div class="control-sub-row">
+        <span class="streak-pill num" id="wlStreakBadge">W/L: --</span>
+        <label class="wait-toggle"><input type="checkbox" id="waitCheckbox"> Đợi</label>
+    </div>
+    <div class="control-top-row">
+        <button id="btnLeft" class="btn-player" onclick="addRecord('left')">P</button>
+        <button id="btnRight" class="btn-banker" onclick="addRecord('right')">B</button>
+        <button class="btn-undo" onclick="undoRecord()">XÓA 1</button>
+        <button class="btn-clear" onclick="clearAll()">HẾT</button>
+    </div>
 </div>
 
 <script>
-    /* =========================================================
-       SCRIPT PHẦN GAME & QLV (GIỮ NGUYÊN LOGIC)
-       ========================================================= */
     let currentGame = localStorage.getItem('bcrdt_current_game') || 'bacc';
-    let lastCau22AlertKey = "";
+    let lastWaitTriggerByGame = JSON.parse(localStorage.getItem('bcrdt_wl_wait_trigger')) || {};
+    let completedDays21 = JSON.parse(localStorage.getItem('bcrdt_21days_done')) || [];
+    let journalMap = JSON.parse(localStorage.getItem('bcrdt_21days_journal')) || {};
 
     const gameConfig = {
-        'bacc': {
-            title: "Baccarat Tracker & QLV",
-            btnLeftText: "Player (P)",
-            btnRightText: "Banker (B)",
-            leftVal: 'P',
-            rightVal: 'B',
-            leftClass: 'btn-player',
-            rightClass: 'btn-banker',
-            dotLeft: 'dot-p',
-            dotRight: 'dot-b',
-            nameLeft: 'PLAYER (P)',
-            nameRight: 'BANKER (B)'
-        },
-        'longho': {
-            title: "Long Hổ Tracker (Long Đỏ - Hổ Vàng)",
-            btnLeftText: "Long (Đỏ)",
-            btnRightText: "Hổ (Vàng)",
-            leftVal: 'L',
-            rightVal: 'H',
-            leftClass: 'btn-long',
-            rightClass: 'btn-tiger',
-            dotLeft: 'dot-long',
-            dotRight: 'dot-tiger',
-            nameLeft: 'LONG (L)',
-            nameRight: 'HỔ (H)'
-        },
-        'chanle1': {
-            title: "Chẵn Lẻ 1 Tracker (C: Xanh, L: Đỏ)",
-            btnLeftText: "Chẵn (C - Xanh)",
-            btnRightText: "Lẻ (L - Đỏ)",
-            leftVal: 'C',
-            rightVal: 'L',
-            leftClass: 'btn-player',
-            rightClass: 'btn-banker',
-            dotLeft: 'dot-p',
-            dotRight: 'dot-b',
-            nameLeft: 'CHẴN (C)',
-            nameRight: 'LẺ (L)'
-        },
-        'chanle2': {
-            title: "Chẵn Lẻ 2 Tracker (C: Đỏ, L: Xanh)",
-            btnLeftText: "Chẵn (C - Đỏ)",
-            btnRightText: "Lẻ (L - Xanh)",
-            leftVal: 'C',
-            rightVal: 'L',
-            leftClass: 'btn-banker',
-            rightClass: 'btn-player',
-            dotLeft: 'dot-b',
-            dotRight: 'dot-p',
-            nameLeft: 'CHẴN (C)',
-            nameRight: 'LẺ (L)'
-        },
-        'rolet': {
-            title: "Roulette Tracker (R: Đỏ, B: Đen)",
-            btnLeftText: "Red (R - Đỏ)",
-            btnRightText: "Black (B - Đen)",
-            leftVal: 'R',
-            rightVal: 'B',
-            leftClass: 'btn-banker',
-            rightClass: 'btn-black',
-            dotLeft: 'dot-b',
-            dotRight: 'dot-black',
-            nameLeft: 'RED (R)',
-            nameRight: 'BLACK (B)'
-        }
+        bacc:    { title: 'Baccarat Tracker', btnLeftText: 'P', btnRightText: 'B', leftVal: 'P', rightVal: 'B', leftClass: 'btn-player', rightClass: 'btn-banker', dotLeft: 'dot-p', dotRight: 'dot-b', nameLeft: 'PLAYER', nameRight: 'BANKER', pickLeft: 'pick-player', pickRight: 'pick-banker' },
+        longho:  { title: 'Long Hổ Tracker', btnLeftText: 'L', btnRightText: 'H', leftVal: 'L', rightVal: 'H', leftClass: 'btn-long',   rightClass: 'btn-tiger',  dotLeft: 'dot-long', dotRight: 'dot-tiger', nameLeft: 'LONG', nameRight: 'HỔ', pickLeft: 'pick-banker', pickRight: 'pick-tiger' },
+        chanle1: { title: 'Chẵn Lẻ 1',        btnLeftText: 'C', btnRightText: 'L', leftVal: 'C', rightVal: 'L', leftClass: 'btn-player', rightClass: 'btn-banker', dotLeft: 'dot-p', dotRight: 'dot-b', nameLeft: 'CHẴN', nameRight: 'LẺ', pickLeft: 'pick-player', pickRight: 'pick-banker' },
+        chanle2: { title: 'Chẵn Lẻ 2',        btnLeftText: 'C', btnRightText: 'L', leftVal: 'C', rightVal: 'L', leftClass: 'btn-banker', rightClass: 'btn-player', dotLeft: 'dot-b', dotRight: 'dot-p', nameLeft: 'CHẴN', nameRight: 'LẺ', pickLeft: 'pick-banker', pickRight: 'pick-player' },
+        rolet:   { title: 'Roulette Tracker', btnLeftText: 'R', btnRightText: 'B', leftVal: 'R', rightVal: 'B', leftClass: 'btn-banker', rightClass: 'btn-black',  dotLeft: 'dot-b', dotRight: 'dot-black', nameLeft: 'RED', nameRight: 'BLACK', pickLeft: 'pick-banker', pickRight: 'pick-black' }
     };
 
     let historyBacc = JSON.parse(localStorage.getItem('bcrdt_bacc_history')) || [];
     let profitOffsetBacc = parseFloat(localStorage.getItem('bcrdt_bacc_offset')) || 0;
-
     let historyLongHo = JSON.parse(localStorage.getItem('bcrdt_longho_history')) || [];
     let profitOffsetLongHo = parseFloat(localStorage.getItem('bcrdt_longho_offset')) || 0;
-
     let historyChanLe1 = JSON.parse(localStorage.getItem('bcrdt_chanle1_history')) || [];
     let profitOffsetChanLe1 = parseFloat(localStorage.getItem('bcrdt_chanle1_offset')) || 0;
-
     let historyChanLe2 = JSON.parse(localStorage.getItem('bcrdt_chanle2_history')) || [];
     let profitOffsetChanLe2 = parseFloat(localStorage.getItem('bcrdt_chanle2_offset')) || 0;
-
     let historyRolet = JSON.parse(localStorage.getItem('bcrdt_rolet_history')) || [];
     let profitOffsetRolet = parseFloat(localStorage.getItem('bcrdt_rolet_offset')) || 0;
 
-    function toggleGuidePanel() {
-        let checked = document.getElementById('toggleGuideCheckbox').checked;
-        let bodyEl = document.getElementById('guideBody');
-        if (checked) {
-            bodyEl.classList.add('open');
-        } else {
-            bodyEl.classList.remove('open');
-        }
-    }
-
-    function getActiveHistory() {
-        if (currentGame === 'bacc') return historyBacc;
-        if (currentGame === 'longho') return historyLongHo;
-        if (currentGame === 'chanle1') return historyChanLe1;
-        if (currentGame === 'chanle2') return historyChanLe2;
-        return historyRolet;
-    }
-    function setActiveHistory(newHist) {
-        if (currentGame === 'bacc') historyBacc = newHist;
-        else if (currentGame === 'longho') historyLongHo = newHist;
-        else if (currentGame === 'chanle1') historyChanLe1 = newHist;
-        else if (currentGame === 'chanle2') historyChanLe2 = newHist;
-        else historyRolet = newHist;
-    }
-    function getActiveOffset() {
-        if (currentGame === 'bacc') return profitOffsetBacc;
-        if (currentGame === 'longho') return profitOffsetLongHo;
-        if (currentGame === 'chanle1') return profitOffsetChanLe1;
-        if (currentGame === 'chanle2') return profitOffsetChanLe2;
-        return profitOffsetRolet;
-    }
-    function setActiveOffset(val) {
-        if (currentGame === 'bacc') profitOffsetBacc = val;
-        else if (currentGame === 'longho') profitOffsetLongHo = val;
-        else if (currentGame === 'chanle1') profitOffsetChanLe1 = val;
-        else if (currentGame === 'chanle2') profitOffsetChanLe2 = val;
-        else profitOffsetRolet = val;
-    }
+    function getActiveHistory() { return { bacc: historyBacc, longho: historyLongHo, chanle1: historyChanLe1, chanle2: historyChanLe2, rolet: historyRolet }[currentGame]; }
+    function setActiveHistory(h) { if (currentGame==='bacc') historyBacc=h; else if (currentGame==='longho') historyLongHo=h; else if (currentGame==='chanle1') historyChanLe1=h; else if (currentGame==='chanle2') historyChanLe2=h; else historyRolet=h; }
+    function getActiveOffset() { return { bacc: profitOffsetBacc, longho: profitOffsetLongHo, chanle1: profitOffsetChanLe1, chanle2: profitOffsetChanLe2, rolet: profitOffsetRolet }[currentGame]; }
+    function setActiveOffset(v) { if (currentGame==='bacc') profitOffsetBacc=v; else if (currentGame==='longho') profitOffsetLongHo=v; else if (currentGame==='chanle1') profitOffsetChanLe1=v; else if (currentGame==='chanle2') profitOffsetChanLe2=v; else profitOffsetRolet=v; }
 
     if (localStorage.getItem('bcrdt_minStake')) document.getElementById('minStake').value = localStorage.getItem('bcrdt_minStake');
     if (localStorage.getItem('bcrdt_targetProfit')) document.getElementById('targetProfit').value = localStorage.getItem('bcrdt_targetProfit');
     if (localStorage.getItem('bcrdt_stepsInput')) document.getElementById('stepsInput').value = localStorage.getItem('bcrdt_stepsInput');
     if (localStorage.getItem('bcrdt_stepPreset')) document.getElementById('stepPreset').value = localStorage.getItem('bcrdt_stepPreset');
-
     autoCalculateStopLoss(false);
 
+    function init21Days() {
+        const dateEl = document.getElementById('journalDate');
+        if (!dateEl.value) {
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            dateEl.value = `${yyyy}-${mm}-${dd}`;
+        }
+        render21DaysGrid();
+        loadJournalForDate();
+    }
+
+    function render21DaysGrid() {
+        const grid = document.getElementById('daysGrid');
+        grid.innerHTML = '';
+        for (let d = 1; d <= 21; d++) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `day-btn ${completedDays21.includes(d) ? 'done' : ''}`;
+            btn.textContent = `N${d}`;
+            btn.onclick = () => toggleDay21(d);
+            grid.appendChild(btn);
+        }
+        document.getElementById('daysProgressText').textContent = `${completedDays21.length} / 21 ngày`;
+    }
+
+    function toggleDay21(d) {
+        if (completedDays21.includes(d)) completedDays21 = completedDays21.filter(x => x !== d);
+        else completedDays21.push(d);
+        localStorage.setItem('bcrdt_21days_done', JSON.stringify(completedDays21));
+        render21DaysGrid();
+    }
+
+    function loadJournalForDate() {
+        const key = document.getElementById('journalDate').value;
+        const txt = document.getElementById('journalText');
+        const st = document.getElementById('journalStatus');
+        txt.value = journalMap[key] || '';
+        st.textContent = journalMap[key] ? `Đã lưu ngày ${key}` : 'Chưa lưu';
+    }
+
+    function saveJournalEntry() {
+        const key = document.getElementById('journalDate').value;
+        if (!key) return;
+        journalMap[key] = document.getElementById('journalText').value.trim();
+        localStorage.setItem('bcrdt_21days_journal', JSON.stringify(journalMap));
+        document.getElementById('journalStatus').textContent = `Đã lưu ngày ${key}`;
+    }
+
+    function reset21Days() {
+        if (!confirm('Xóa toàn bộ mốc 21 ngày và nhật ký?')) return;
+        completedDays21 = [];
+        journalMap = {};
+        localStorage.removeItem('bcrdt_21days_done');
+        localStorage.removeItem('bcrdt_21days_journal');
+        render21DaysGrid();
+        loadJournalForDate();
+    }
+
     function autoCalculateStopLoss(shouldRender = true) {
-        let stepsVal = document.getElementById('stepsInput').value;
-        let baseUnits = stepsVal.split(',').map(s => parseFloat(s.trim())).filter(n => !isNaN(n) && n > 0);
-        let sumUnits = baseUnits.reduce((a, b) => a + b, 0);
+        let baseUnits = document.getElementById('stepsInput').value.split(',').map(s => parseFloat(s.trim())).filter(n => !isNaN(n) && n > 0);
+        let sum = baseUnits.reduce((a, b) => a + b, 0);
         let minStake = parseFloat(document.getElementById('minStake').value) || 10;
         let preset = document.getElementById('stepPreset').value;
-        
-        let calculatedStopLoss;
-        if (preset === 'bcr2win') {
-            calculatedStopLoss = sumUnits * (minStake / 10);
-        } else {
-            calculatedStopLoss = sumUnits * minStake;
-        }
-        
-        document.getElementById('stopLoss').value = calculatedStopLoss;
-        if (shouldRender) {
-            saveAndRender();
-        }
+        document.getElementById('stopLoss').value = preset === 'bcr2win' ? sum * (minStake / 10) : sum * minStake;
+        if (shouldRender) saveAndRender();
     }
 
     function onStepsManualInput() {
-        let stepsVal = document.getElementById('stepsInput').value.trim();
-        let presetSelect = document.getElementById('stepPreset');
-        let knownPresets = {
+        let val = document.getElementById('stepsInput').value.trim();
+        let sel = document.getElementById('stepPreset');
+        let map = {
             '10,10,20,30,40,50,70,90,120,160,220,300,400,550,750': 'bcr2win',
             '1,2,5,11,23,48': '1,2,5,11,23,48',
             '1,3,7,15,31,63': '1,3,7,15,31,63',
             '1,1,2,3,5,8,13,21,34,55,89,144': 'fib'
         };
-        if (knownPresets[stepsVal]) {
-            presetSelect.value = knownPresets[stepsVal];
-        } else {
-            presetSelect.value = 'custom';
-            localStorage.setItem('bcrdt_customSteps', stepsVal);
-        }
+        if (map[val]) sel.value = map[val];
+        else { sel.value = 'custom'; localStorage.setItem('bcrdt_customSteps', val); }
         autoCalculateStopLoss(true);
     }
 
     function selectStepPreset() {
         let val = document.getElementById('stepPreset').value;
-        let stepsInput = document.getElementById('stepsInput');
-        if (val === 'bcr2win') {
-            stepsInput.value = '10,10,20,30,40,50,70,90,120,160,220,300,400,550,750';
-        } else if (val === '1,2,5,11,23,48') {
-            stepsInput.value = '1,2,5,11,23,48';
-        } else if (val === '1,3,7,15,31,63') {
-            stepsInput.value = '1,3,7,15,31,63';
-        } else if (val === 'fib') {
-            stepsInput.value = '1,1,2,3,5,8,13,21,34,55,89,144';
-        } else if (val === 'custom') {
-            let savedCustom = localStorage.getItem('bcrdt_customSteps');
-            if (savedCustom) {
-                stepsInput.value = savedCustom;
-            }
-            stepsInput.focus();
-            stepsInput.select();
+        let inp = document.getElementById('stepsInput');
+        if (val === 'bcr2win') inp.value = '10,10,20,30,40,50,70,90,120,160,220,300,400,550,750';
+        else if (val === '1,2,5,11,23,48') inp.value = '1,2,5,11,23,48';
+        else if (val === '1,3,7,15,31,63') inp.value = '1,3,7,15,31,63';
+        else if (val === 'fib') inp.value = '1,1,2,3,5,8,13,21,34,55,89,144';
+        else if (val === 'custom') {
+            let saved = localStorage.getItem('bcrdt_customSteps');
+            if (saved) inp.value = saved;
+            inp.focus();
         }
         localStorage.setItem('bcrdt_stepPreset', val);
         autoCalculateStopLoss();
     }
 
-    function isBCR2Win() {
-        let preset = document.getElementById('stepPreset').value;
-        return preset === 'bcr2win';
+    function isBCR2Win() { return document.getElementById('stepPreset').value === 'bcr2win'; }
+    function getParsedBaseUnits() {
+        let p = document.getElementById('stepsInput').value.split(',').map(s => parseFloat(s.trim())).filter(n => !isNaN(n) && n > 0);
+        return p.length ? p : [1];
     }
 
     const disciplineMessages = [
-        "Đúng, Đủ, Đều, thắng ít là thắng, còn hơn thua nhiều!",
-        "Bình tĩnh, giữ vững kỷ luật thép!",
-        "Quản lý vốn là chìa khóa thành công, không cay cú!",
-        "Đúng phương pháp, đúng mục tiêu, dừng đúng lúc!",
-        "Kiên nhẫn chờ cầu đẹp, không vội vàng!",
-        "Bảo toàn vốn là ưu tiên số một!",
-        "Thắng không kiêu, bại không nản!",
-        "Tuân thủ nghiêm ngặt ngưỡng cắt lỗ!",
-        "Sắp tết rồi cố gắng lên!"
+        'Đúng, Đủ, Đều — thắng ít là thắng, còn hơn thua nhiều.',
+        'Bình tĩnh, không cay cú gấp lệnh.',
+        'Đạt target hoặc chạm cắt lỗ thì dừng.',
+        'Chờ nhịp đẹp, không vào vội.'
     ];
     let currentMsgIdx = 0;
 
     function playAlertSound() {
         try {
-            const AudioContext = window.AudioContext || window.webkitAudioContext;
-            if (!AudioContext) return;
-            const ctx = new AudioContext();
-            [0, 0.2].forEach(delay => {
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(880, ctx.currentTime + delay);
-                gain.gain.setValueAtTime(0.15, ctx.currentTime + delay);
-                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.15);
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start(ctx.currentTime + delay);
-                osc.stop(ctx.currentTime + delay + 0.15);
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            const ctx = new Ctx();
+            [0, 0.18].forEach(d => {
+                const o = ctx.createOscillator(), g = ctx.createGain();
+                o.frequency.setValueAtTime(880, ctx.currentTime + d);
+                g.gain.setValueAtTime(0.12, ctx.currentTime + d);
+                g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + d + 0.14);
+                o.connect(g); g.connect(ctx.destination);
+                o.start(ctx.currentTime + d); o.stop(ctx.currentTime + d + 0.14);
             });
-        } catch(e) {
-            console.log("Audio error:", e);
-        }
+        } catch (e) {}
     }
 
-    function showModal(message, titleText = "⏰ Nhắc Nhở Kỷ Luật") {
-        document.getElementById('modalTitleText').innerText = titleText;
-        document.getElementById('modalMessageText').innerText = message;
+    function showModal(msg, title = 'Nhắc nhở kỷ luật') {
+        document.getElementById('modalTitleText').innerText = title;
+        document.getElementById('modalMessageText').innerText = msg;
         document.getElementById('alertModal').style.display = 'flex';
     }
-
-    function viewSteelDiscipline() {
-        let bannerText = document.getElementById('disciplineBanner').innerText;
-        showModal(bannerText, "🛡️ Kỷ Luật Thép");
-    }
-
-    function viewCurrentNotice() {
-        let idx = (currentMsgIdx - 1 + disciplineMessages.length) % disciplineMessages.length;
-        showModal(disciplineMessages[idx], "🔔 Thông Báo Kỷ Luật");
-    }
-
-    function closeAlertModal() {
-        document.getElementById('alertModal').style.display = 'none';
-    }
+    function closeAlertModal() { document.getElementById('alertModal').style.display = 'none'; }
 
     setInterval(() => {
         playAlertSound();
-        showModal(disciplineMessages[currentMsgIdx], "⏰ Nhắc Nhở Kỷ Luật");
+        showModal(disciplineMessages[currentMsgIdx]);
         currentMsgIdx = (currentMsgIdx + 1) % disciplineMessages.length;
     }, 120000);
 
-    function checkMainRoadCau22(roadItems) {
-        if (!roadItems || roadItems.length < 4) {
-            return { isCau22: false, patternLabel: "" };
-        }
-
-        let runs = [];
-        for (let i = 0; i < roadItems.length; i++) {
-            let val = roadItems[i];
-            if (runs.length === 0 || runs[runs.length - 1].val !== val) {
-                runs.push({ val: val, count: 1 });
-            } else {
-                runs[runs.length - 1].count++;
-            }
-        }
-
-        if (runs.length >= 2) {
-            let prevRun = runs[runs.length - 2];
-            let lastRun = runs[runs.length - 1];
-            if (prevRun.count === 2 && lastRun.count === 2 && prevRun.val !== lastRun.val) {
-                let firstColor = prevRun.val === gameConfig[currentGame].leftVal ? "Xanh" : "Đỏ";
-                let secondColor = lastRun.val === gameConfig[currentGame].leftVal ? "Xanh" : "Đỏ";
-                if (currentGame === 'longho') {
-                    firstColor = prevRun.val === 'L' ? "Đỏ" : "Vàng";
-                    secondColor = lastRun.val === 'L' ? "Đỏ" : "Vàng";
-                } else if (currentGame === 'rolet') {
-                    firstColor = prevRun.val === 'R' ? "Đỏ" : "Đen";
-                    secondColor = lastRun.val === 'R' ? "Đỏ" : "Đen";
-                }
-                return {
-                    isCau22: true,
-                    patternLabel: `${firstColor} ${firstColor} ${secondColor} ${secondColor}`,
-                    key: `${currentGame}_${roadItems.length}_${prevRun.val}_${lastRun.val}`
-                };
-            }
-        }
-
-        return { isCau22: false, patternLabel: "" };
-    }
-
-    function switchGame(gameKey) {
-        currentGame = gameKey;
-        localStorage.setItem('bcrdt_current_game', gameKey);
-        
-        let selectEl = document.getElementById('gameSelect');
-        if (selectEl && selectEl.value !== gameKey) {
-            selectEl.value = gameKey;
-        }
-        
-        let config = gameConfig[currentGame];
-        document.getElementById('appTitle').innerText = config.title;
-        
-        let btnLeft = document.getElementById('btnLeft');
-        let btnRight = document.getElementById('btnRight');
-        
-        btnLeft.innerText = config.btnLeftText;
-        btnLeft.className = config.leftClass;
-        
-        btnRight.innerText = config.btnRightText;
-        btnRight.className = config.rightClass;
-
+    function switchGame(key) {
+        currentGame = key;
+        localStorage.setItem('bcrdt_current_game', key);
+        document.getElementById('gameSelect').value = key;
+        const cfg = gameConfig[key];
+        document.getElementById('appTitle').innerText = cfg.title;
+        const l = document.getElementById('btnLeft'), r = document.getElementById('btnRight');
+        l.innerText = cfg.btnLeftText; l.className = cfg.leftClass;
+        r.innerText = cfg.btnRightText; r.className = cfg.rightClass;
         saveAndRender();
     }
 
     function addRecord(side) {
-        let config = gameConfig[currentGame];
-        let val = (side === 'left') ? config.leftVal : config.rightVal;
-        
-        let waitCheckbox = document.getElementById('waitCheckbox');
-        let isWait = waitCheckbox && waitCheckbox.checked;
-        
-        let hist = getActiveHistory();
-        hist.push({ val: val, isWait: isWait });
+        const cfg = gameConfig[currentGame];
+        const val = side === 'left' ? cfg.leftVal : cfg.rightVal;
+        const cb = document.getElementById('waitCheckbox');
+        const isWait = Boolean(cb && cb.checked);
+        const hist = getActiveHistory();
+        hist.push({ val, isWait });
         setActiveHistory(hist);
-        
-        if (waitCheckbox) waitCheckbox.checked = false;
+        if (cb) cb.checked = false;
         saveAndRender();
     }
 
     function undoRecord() {
-        let hist = getActiveHistory();
-        if (hist.length === 0) return;
+        const hist = getActiveHistory();
+        if (!hist.length) return;
         hist.pop();
         setActiveHistory(hist);
+        delete lastWaitTriggerByGame[currentGame];
+        localStorage.setItem('bcrdt_wl_wait_trigger', JSON.stringify(lastWaitTriggerByGame));
         saveAndRender();
     }
 
     function clearAll() {
-        if (confirm("Xóa toàn bộ dữ liệu bàn chơi hiện tại?")) {
-            setActiveHistory([]);
-            setActiveOffset(0);
-            lastCau22AlertKey = "";
-            localStorage.removeItem('bcrdt_' + currentGame + '_offset');
-            saveAndRender();
-        }
-    }
-
-    function getParsedBaseUnits() {
-        let parsed = document.getElementById('stepsInput').value
-            .split(',')
-            .map(s => parseFloat(s.trim()))
-            .filter(n => !isNaN(n) && n > 0);
-        return parsed.length > 0 ? parsed : [1];
-    }
-
-    function resetProfit() {
-        let minStake = parseFloat(document.getElementById('minStake').value) || 10;
-        let baseUnits = getParsedBaseUnits();
-        let is2Win = isBCR2Win();
-        let unit = minStake / 10;
-
-        let currentIndex = 0;
-        let subStep = 0;
-        let netProfitBySeq = 0;
-
-        let hist = getActiveHistory();
-        let cleanHistoryForPred = [];
-        let bettingActions = [];
-        for (let i = 0; i < hist.length; i++) {
-            let item = hist[i];
-            let actual = typeof item === 'object' ? item.val : item;
-            let isWait = typeof item === 'object' ? item.isWait : false;
-
-            if (cleanHistoryForPred.length >= 2) {
-                let pred = calculatePrediction(cleanHistoryForPred);
-                let status = (pred === actual) ? 'W' : 'L';
-                bettingActions.push({ status: status, isWait: isWait });
-            }
-            cleanHistoryForPred.push(actual);
-        }
-
-        for (let idx = 0; idx < bettingActions.length; idx++) {
-            let action = bettingActions[idx];
-            if (action.isWait) continue;
-            let curBase = (baseUnits[currentIndex] || baseUnits[0]) * (is2Win ? unit : minStake);
-            let stakeAmt = is2Win ? (subStep === 0 ? curBase : curBase * 2) : curBase;
-
-            if (action.status === 'W') {
-                netProfitBySeq += stakeAmt;
-                if (is2Win) {
-                    if (subStep === 0) {
-                        subStep = 1;
-                    } else {
-                        currentIndex = 0;
-                        subStep = 0;
-                    }
-                } else {
-                    currentIndex = document.getElementById('stepPreset').value === 'fib' ? Math.max(0, currentIndex - 2) : 0;
-                }
-            } else {
-                netProfitBySeq -= stakeAmt;
-                currentIndex = Math.min(currentIndex + 1, baseUnits.length - 1);
-                subStep = 0;
-            }
-        }
-
-        let newOffset = -netProfitBySeq;
-        setActiveOffset(newOffset);
-        localStorage.setItem('bcrdt_' + currentGame + '_offset', newOffset);
-
+        if (!confirm('Xóa toàn bộ dữ liệu bàn hiện tại?')) return;
+        setActiveHistory([]);
+        setActiveOffset(0);
+        delete lastWaitTriggerByGame[currentGame];
+        localStorage.setItem('bcrdt_wl_wait_trigger', JSON.stringify(lastWaitTriggerByGame));
+        localStorage.removeItem('bcrdt_' + currentGame + '_offset');
+        const cb = document.getElementById('waitCheckbox');
+        if (cb) cb.checked = false;
         saveAndRender();
-        alert("Đã reset mốc tính lãi/lỗ thực tế về 0k và mở khóa bàn chơi thành công!");
     }
 
     function calculatePrediction(arr) {
-        let validArr = arr.filter(x => x);
-        if (validArr.length < 2) return "Chờ thêm";
-        let len = validArr.length;
-        let last1 = validArr[len - 1];
-        let last2 = validArr[len - 2];
-        if (last1 === last2) {
-            return last1;
-        } else {
-            let config = gameConfig[currentGame];
-            return last1 === config.leftVal ? config.rightVal : config.leftVal;
-        }
+        const v = arr.filter(Boolean);
+        if (v.length < 2) return null;
+        const a = v[v.length - 1], b = v[v.length - 2];
+        if (a === b) return a;
+        const cfg = gameConfig[currentGame];
+        return a === cfg.leftVal ? cfg.rightVal : cfg.leftVal;
     }
 
-    function getMethodName(arr) {
-        let validArr = arr.filter(x => x);
-        if (validArr.length < 2) return "Khởi tạo";
-        let last1 = validArr[validArr.length - 1];
-        let last2 = validArr[validArr.length - 2];
-        return last1 === last2 ? "Bắt Cầu Bệt" : "Bắt Cầu Đảo";
-    }
-
-    function getBadgeClass(val) {
-        if (currentGame === 'bacc') {
-            return val === 'P' ? 'bg-player' : 'bg-banker';
-        } else if (currentGame === 'longho') {
-            return val === 'L' ? 'bg-banker' : 'bg-tiger';
-        } else if (currentGame === 'chanle1') {
-            return val === 'C' ? 'bg-player' : 'bg-banker';
-        } else if (currentGame === 'chanle2') {
-            return val === 'C' ? 'bg-banker' : 'bg-player';
-        } else if (currentGame === 'rolet') {
-            return val === 'R' ? 'bg-banker' : 'bg-black';
+    function resetProfit() {
+        const minStake = parseFloat(document.getElementById('minStake').value) || 10;
+        const baseUnits = getParsedBaseUnits();
+        const is2Win = isBCR2Win(), unit = minStake / 10;
+        let idx = 0, sub = 0, net = 0;
+        const hist = getActiveHistory(), clean = [], acts = [];
+        for (const item of hist) {
+            const actual = typeof item === 'object' ? item.val : item;
+            const isWait = typeof item === 'object' ? item.isWait : false;
+            if (clean.length >= 2) acts.push({ status: calculatePrediction(clean) === actual ? 'W' : 'L', isWait });
+            clean.push(actual);
         }
-        return 'bg-player';
+        for (const a of acts) {
+            if (a.isWait) continue;
+            const cur = (baseUnits[idx] || baseUnits[0]) * (is2Win ? unit : minStake);
+            const amt = is2Win ? (sub === 0 ? cur : cur * 2) : cur;
+            if (a.status === 'W') {
+                net += amt;
+                if (is2Win) { if (sub === 0) sub = 1; else { idx = 0; sub = 0; } }
+                else idx = document.getElementById('stepPreset').value === 'fib' ? Math.max(0, idx - 2) : 0;
+            } else { net -= amt; idx = Math.min(idx + 1, baseUnits.length - 1); sub = 0; }
+        }
+        setActiveOffset(-net);
+        localStorage.setItem('bcrdt_' + currentGame + '_offset', -net);
+        saveAndRender();
     }
 
     function saveAndRender() {
-        let hist = getActiveHistory();
-        let normalizedHistory = hist.map(item => {
-            if (typeof item === 'string') return { val: item, isWait: false };
-            return item;
-        });
-        setActiveHistory(normalizedHistory);
+        const hist = getActiveHistory().map(x => typeof x === 'string' ? { val: x, isWait: false } : x);
+        setActiveHistory(hist);
+        localStorage.setItem('bcrdt_' + currentGame + '_history', JSON.stringify(hist));
+        ['minStake', 'targetProfit', 'stopLoss', 'stepsInput', 'stepPreset'].forEach(id => localStorage.setItem('bcrdt_' + id, document.getElementById(id).value));
 
-        localStorage.setItem('bcrdt_' + currentGame + '_history', JSON.stringify(normalizedHistory));
-
-        localStorage.setItem('bcrdt_minStake', document.getElementById('minStake').value);
-        localStorage.setItem('bcrdt_targetProfit', document.getElementById('targetProfit').value);
-        localStorage.setItem('bcrdt_stopLoss', document.getElementById('stopLoss').value);
-        localStorage.setItem('bcrdt_stepsInput', document.getElementById('stepsInput').value);
-        localStorage.setItem('bcrdt_stepPreset', document.getElementById('stepPreset').value);
-        if (document.getElementById('stepPreset').value === 'custom') {
-            localStorage.setItem('bcrdt_customSteps', document.getElementById('stepsInput').value);
-        }
-
-        let config = gameConfig[currentGame];
-        let wins = 0;
-        let losses = 0;
-        let wlDetails = [];
-        let wlRoadItems = [];
-        let bettingActions = [];
-        let cleanHistoryForPred = [];
+        const cfg = gameConfig[currentGame];
+        const roadItems = hist.map(x => x.val);
+        let wins = 0, losses = 0, wlDetails = [], wlRoad = [], wlLetters = [], acts = [], clean = [];
 
         for (let i = 0; i < hist.length; i++) {
-            let item = hist[i];
-            let actual = typeof item === 'object' ? item.val : item;
-            let isWait = typeof item === 'object' ? item.isWait : false;
-
-            if (cleanHistoryForPred.length < 2) {
-                wlDetails.push({ index: i + 1, actual, pred: "-", status: isWait ? "WAIT (-)" : "-", isWait });
+            const { val: actual, isWait } = hist[i];
+            if (clean.length < 2) {
+                wlDetails.push({ index: i + 1, actual, pred: '-', status: isWait ? 'WAIT' : '-', isWait });
             } else {
-                let pred = calculatePrediction(cleanHistoryForPred);
-                let status = "-";
-                if (pred === actual) {
-                    status = "W";
-                    wins++;
-                    wlRoadItems.push('W');
-                } else {
-                    status = "L";
-                    losses++;
-                    wlRoadItems.push('L');
-                }
-
-                if (isWait) {
-                    wlDetails.push({ index: i + 1, actual, pred, status: status + " (Đợi)", isWait: true });
-                } else {
-                    wlDetails.push({ index: i + 1, actual, pred, status: status, isWait: false });
-                }
-
-                bettingActions.push({ status: status, isWait: isWait });
+                const pred = calculatePrediction(clean);
+                const out = pred === actual ? 'W' : 'L';
+                if (out === 'W') { wins++; wlRoad.push('W'); } else { losses++; wlRoad.push('L'); }
+                wlLetters.push(out);
+                wlDetails.push({ index: i + 1, actual, pred, status: out, isWait });
+                acts.push({ status: out, isWait });
             }
-            cleanHistoryForPred.push(actual);
+            clean.push(actual);
         }
 
-        let minStake = parseFloat(document.getElementById('minStake').value) || 10;
-        let targetProfit = parseFloat(document.getElementById('targetProfit').value) || 150;
-        let stopLoss = parseFloat(document.getElementById('stopLoss').value) || 1200;
-        let baseUnits = getParsedBaseUnits();
-        let is2Win = isBCR2Win();
-        let unit = minStake / 10;
+        const last3 = wlLetters.slice(-3).join('');
+        const matchedWL = (last3 === 'LLL' || last3 === 'LWL') ? last3 : null;
+        const cb = document.getElementById('waitCheckbox');
+        const badge = document.getElementById('wlStreakBadge');
+        badge.textContent = `W/L: ${wlLetters.slice(-6).join('') || '--'}${matchedWL ? ' · Đợi' : ''}`;
+        badge.classList.toggle('hit', Boolean(matchedWL));
 
-        let currentIndex = 0;
-        let subStep = 0;
-        let netProfitBySeq = 0;
-        let consecutiveLosses = 0;
-
-        for (let idx = 0; idx < bettingActions.length; idx++) {
-            let action = bettingActions[idx];
-            if (action.isWait) continue;
-
-            let curBase = (baseUnits[currentIndex] || baseUnits[0]) * (is2Win ? unit : minStake);
-            let stakeAmt = is2Win ? (subStep === 0 ? curBase : curBase * 2) : curBase;
-
-            if (action.status === 'W') {
-                netProfitBySeq += stakeAmt;
-                consecutiveLosses = 0;
-                if (is2Win) {
-                    if (subStep === 0) {
-                        subStep = 1;
-                    } else {
-                        currentIndex = 0;
-                        subStep = 0;
-                    }
-                } else {
-                    currentIndex = document.getElementById('stepPreset').value === 'fib' ? Math.max(0, currentIndex - 2) : 0;
-                }
-            } else if (action.status === 'L') {
-                netProfitBySeq -= stakeAmt;
-                consecutiveLosses++;
-                currentIndex = Math.min(currentIndex + 1, baseUnits.length - 1);
-                subStep = 0;
-            }
-        }
-
-        let netProfit = getActiveOffset() + netProfitBySeq;
-        let profitEl = document.getElementById('statProfit');
-        profitEl.innerText = netProfit.toLocaleString() + "k";
-        profitEl.style.color = netProfit >= 0 ? '#10b981' : '#ef4444';
-
-        let isTargetReached = (netProfit >= targetProfit);
-        let isStopLossReached = (netProfit <= -stopLoss);
-        let isLocked = isTargetReached || isStopLossReached;
-
-        ['btnLeft', 'btnRight'].forEach(id => {
-            let el = document.getElementById(id);
-            if (el) el.disabled = isLocked;
-        });
-
-        let roadItems = hist.map(item => typeof item === 'object' ? item.val : item);
-        let cau22Info = checkMainRoadCau22(roadItems);
-
-        if (cau22Info.isCau22 && cau22Info.key !== lastCau22AlertKey && !isLocked) {
-            lastCau22AlertKey = cau22Info.key;
+        const key = `${wlLetters.length}_${last3}`;
+        if (matchedWL && lastWaitTriggerByGame[currentGame] !== key) {
+            lastWaitTriggerByGame[currentGame] = key;
+            localStorage.setItem('bcrdt_wl_wait_trigger', JSON.stringify(lastWaitTriggerByGame));
+            if (cb) cb.checked = true;
             playAlertSound();
-        } else if (!cau22Info.isCau22) {
-            lastCau22AlertKey = "";
         }
 
-        let nextHandNum = hist.length + 1;
-        let guideTitleEl = document.getElementById('currentHandTitle');
-        let guideContentEl = document.getElementById('currentBetInstruction');
+        const minStake = parseFloat(document.getElementById('minStake').value) || 10;
+        const targetProfit = parseFloat(document.getElementById('targetProfit').value) || 150;
+        const stopLoss = parseFloat(document.getElementById('stopLoss').value) || 1200;
+        const baseUnits = getParsedBaseUnits(), is2Win = isBCR2Win(), unit = minStake / 10;
 
-        if (isLocked) {
-            guideTitleEl.innerText = `🔒 BÀN CHƠI ĐÃ TẠM KHÓA`;
-            if (isTargetReached) {
-                guideContentEl.innerHTML = `<span style="color: var(--success); font-weight:800;">ĐÃ ĐẠT TARGET CHỐT LÃI (${netProfit}k)! BẤM RESET ĐỂ TIẾP TỤC.</span>`;
-            } else {
-                guideContentEl.innerHTML = `<span style="color: var(--danger); font-weight:800;">ĐÃ CHẠM NGƯỠNG CẮT LỖ (${netProfit}k)! NGHỈ NGƠI HOẶC RESET.</span>`;
-            }
+        let idx = 0, sub = 0, netSeq = 0, streakL = 0;
+        for (const a of acts) {
+            if (a.isWait) continue;
+            const cur = (baseUnits[idx] || baseUnits[0]) * (is2Win ? unit : minStake);
+            const amt = is2Win ? (sub === 0 ? cur : cur * 2) : cur;
+            if (a.status === 'W') {
+                netSeq += amt; streakL = 0;
+                if (is2Win) { if (sub === 0) sub = 1; else { idx = 0; sub = 0; } }
+                else idx = document.getElementById('stepPreset').value === 'fib' ? Math.max(0, idx - 2) : 0;
+            } else { netSeq -= amt; streakL++; idx = Math.min(idx + 1, baseUnits.length - 1); sub = 0; }
+        }
+
+        const netProfit = getActiveOffset() + netSeq;
+        const pEl = document.getElementById('statProfit');
+        pEl.innerText = `${netProfit.toLocaleString()}k`;
+        pEl.className = `v ${netProfit >= 0 ? 'pos' : 'neg'}`;
+
+        const locked = netProfit >= targetProfit || netProfit <= -stopLoss;
+        ['btnLeft', 'btnRight'].forEach(id => { document.getElementById(id).disabled = locked; });
+
+        document.getElementById('currentHandTitle').innerText = `Tay #${hist.length + 1}`;
+        const predEl = document.getElementById('predictionDisplay');
+        const methodEl = document.getElementById('methodDisplay');
+        const stepEl = document.getElementById('stepInfoText');
+        const amtEl = document.getElementById('stakeAmountText');
+        const strip = document.getElementById('alertStrip');
+        const note = document.getElementById('disciplineBanner');
+
+        if (clean.length < 2) {
+            predEl.className = 'pick-chip pick-muted';
+            predEl.innerText = 'Chờ ≥ 2 tay';
+            methodEl.innerText = 'Khởi tạo';
+            stepEl.innerText = 'Cấp 1';
+            amtEl.innerText = `${minStake}k`;
         } else {
-            guideTitleEl.innerText = `🎯 HƯỚNG DẪN CƯỢC TAY THỨ #${nextHandNum}`;
-            let validHistoryCount = cleanHistoryForPred.length;
-            if (validHistoryCount < 2) {
-                guideContentEl.innerHTML = `<span style="color: var(--text-muted); font-size: 13px;">Vui lòng nhập ít nhất 2 tay để kích hoạt dự đoán cầu</span>`;
-            } else {
-                let nextVal = calculatePrediction(cleanHistoryForPred);
-                let betName = (nextVal === config.leftVal) ? config.nameLeft : config.nameRight;
-                let badgeClass = getBadgeClass(nextVal);
-                
-                let curBase = (baseUnits[currentIndex] || baseUnits[0]) * (is2Win ? unit : minStake);
-                let currentStakeMoney = is2Win ? (subStep === 0 ? curBase : curBase * 2) : curBase;
-                let stepInfoStr = is2Win ? `Cấp ${currentIndex + 1} (${subStep === 0 ? 'Tay 1' : 'Tay 2 Win Gấp'})` : `B${currentIndex + 1}`;
-                
-                let warnings = [];
-                if (cau22Info.isCau22) {
-                    warnings.push(`<span class="badge-bet-pill bg-wait" style="font-size:12px; margin-top:4px;">⏸️ CẢNH BÁO CẦU 22 (${cau22Info.patternLabel}) -> NÊN ĐỢI Hoặc Đổi Bàn!</span>`);
-                }
-                if (consecutiveLosses >= 3) {
-                    warnings.push(`<span class="badge-bet-pill bg-wait" style="font-size:12px; margin-top:4px;">⚠️ THUA 3 TAY LIÊN TIẾP -> KHUYẾN NGHỊ ĐỢI (NGHỈ)!</span>`);
-                    if (!cau22Info.isCau22) playAlertSound();
-                }
-                let extraWarning = warnings.length > 0 ? `<br>${warnings.join('<br>')}` : "";
-
-                guideContentEl.innerHTML = `Cược ngay: <span class="badge-bet-pill ${badgeClass}">${betName}</span><br>Bước: <span style="color: var(--warning);">${stepInfoStr}</span> — Tiền cược: <span style="color: var(--success); font-size: 17px; font-weight: 800;">${currentStakeMoney}k</span>${extraWarning}`;
-            }
+            const nextVal = calculatePrediction(clean);
+            const isLeft = nextVal === cfg.leftVal;
+            predEl.className = `pick-chip ${isLeft ? cfg.pickLeft : cfg.pickRight}`;
+            predEl.innerText = isLeft ? cfg.nameLeft : cfg.nameRight;
+            methodEl.innerText = clean[clean.length - 1] === clean[clean.length - 2] ? 'Cầu bệt' : 'Cầu đảo';
+            const cur = (baseUnits[idx] || baseUnits[0]) * (is2Win ? unit : minStake);
+            const amt = is2Win ? (sub === 0 ? cur : cur * 2) : cur;
+            stepEl.innerText = is2Win ? `Cấp ${idx + 1} · ${sub === 0 ? 'T1' : 'T2'}` : `B${idx + 1}`;
+            amtEl.innerText = `${amt}k`;
         }
 
-        let predEl = document.getElementById('predictionDisplay');
-        let methodEl = document.getElementById('methodDisplay');
-        
-        if (cleanHistoryForPred.length < 2) {
-            predEl.innerHTML = "<span style='font-size:13px; color:var(--text-muted);'>Nhập &gt;= 2 tay</span>";
-            methodEl.innerText = "Chờ dữ liệu";
-        } else {
-            let nextVal = calculatePrediction(cleanHistoryForPred);
-            let betName = (nextVal === config.leftVal) ? config.nameLeft : config.nameRight;
-            let badgeClass = getBadgeClass(nextVal);
-            predEl.innerHTML = `<span class="badge-bet-pill ${badgeClass}" style="font-size: 14px; padding: 4px 10px;">${betName}</span>`;
-            methodEl.innerText = getMethodName(cleanHistoryForPred);
+        strip.className = 'alert-strip';
+        if (locked) {
+            strip.classList.add('show', netProfit >= targetProfit ? 'lock-win' : 'lock-loss');
+            strip.innerText = netProfit >= targetProfit ? `Đạt target ${netProfit}k — bấm Reset để tiếp tục.` : `Chạm cắt lỗ ${netProfit}k — dừng phiên hoặc Reset.`;
+        } else if (matchedWL) {
+            strip.classList.add('show');
+            strip.innerText = `Chạm ${matchedWL} → đã tự tích Đợi (nghỉ ván, không tính tiền).`;
+        } else if (streakL >= 3) {
+            strip.classList.add('show');
+            strip.innerText = `Thua ${streakL} tay liên tiếp — cân nhắc nghỉ nhịp.`;
         }
 
-        let banner = document.getElementById('disciplineBanner');
-        if (isTargetReached) {
-            banner.style.borderColor = '#10b981';
-            banner.style.color = '#10b981';
-            banner.innerHTML = `🏆 ĐÃ ĐẠT MỤC TIÊU CHỐT LÃI (${netProfit}k)! HÃY BẤM "RESET LÃI PHIÊN VỀ 0" ĐỂ ĐÁNH TARGET MỚI!`;
-        } else if (isStopLossReached) {
-            banner.style.borderColor = '#ef4444';
-            banner.style.color = '#ef4444';
-            banner.innerHTML = `🛑 CHẠM NGƯỠNG CẮT LỖ (${netProfit}k)! BẢO TOÀN VỐN NGAY LẬP TỨC!`;
-        } else if (cau22Info.isCau22) {
-            banner.style.borderColor = '#8b5cf6';
-            banner.style.color = '#c084fc';
-            banner.innerHTML = `⏸️ CẢNH BÁO CẦU 22 (${cau22Info.patternLabel}) TRÊN BẢNG CHÍNH! HÃY TÍCH CHỌN "ĐỢI (NGHỈ)"!`;
-        } else if (consecutiveLosses >= 3) {
-            banner.style.borderColor = '#8b5cf6';
-            banner.style.color = '#c084fc';
-            banner.innerHTML = `⚠️ CẢNH BÁO: ĐÃ THUA LIÊN TIẾP ${consecutiveLosses} VÁN! HÃY TÍCH CHỌN "ĐỢI (NGHỈ)" ĐỂ BỎ QUA VÁN NÀY!`;
-        } else {
-            banner.style.borderColor = 'var(--warning)';
-            banner.style.color = 'var(--warning)';
-            banner.innerHTML = `🛡️ Kỷ luật thép: Đúng, Đủ, Đều, thắng ít là thắng, còn hơn thua nhiều!`;
-        }
+        note.className = `discipline-note ${matchedWL ? 'active-wait' : ''}`;
+        note.innerText = matchedWL
+            ? `Đang có mẫu ${matchedWL} trong lịch sử W/L — ô Đợi đã được bật.`
+            : 'Đúng, Đủ, Đều — thắng ít là thắng, còn hơn thua nhiều.';
 
-        const rows = 6, maxCols = 200;
-        const mainT = document.getElementById('mainTable');
-        mainT.innerHTML = '';
-        let grid = Array.from({ length: rows }, () => Array(maxCols).fill(null));
-        let curR = 0, curC = 0;
-        
-        roadItems.forEach((char, idx) => {
-            if (idx > 0 && char !== roadItems[idx - 1]) { 
-                curC++; 
-                curR = 0; 
-            } else if (idx > 0) { 
-                if (curR + 1 < rows && grid[curR+1][curC] === null) {
-                    curR++; 
-                } else {
-                    curC++; 
-                }
-            }
-            if (curC < maxCols) grid[curR][curC] = char;
-        });
+        renderRoad('mainTable', 'containerMain', roadItems, x => 'dot ' + (x === cfg.leftVal ? cfg.dotLeft : cfg.dotRight));
+        renderRoad('wlRoadTable', 'containerWLRoad', wlRoad, x => 'dot ' + (x === 'W' ? 'dot-w' : 'dot-l'));
 
-        for (let r = 0; r < rows; r++) {
-            let tr = document.createElement('tr');
-            for (let c = 0; c <= Math.max(curC, 25); c++) {
-                let td = document.createElement('td');
-                if (grid[r][c]) {
-                    let span = document.createElement('span'); 
-                    let dotClass = grid[r][c] === config.leftVal ? config.dotLeft : config.dotRight;
-                    span.className = 'dot ' + dotClass; 
-                    span.textContent = grid[r][c];
-                    td.appendChild(span);
-                }
-                tr.appendChild(td);
-            }
-            mainT.appendChild(tr);
-        }
-
-        let containerMain = document.getElementById('containerMain');
-        if (containerMain) containerMain.scrollLeft = containerMain.scrollWidth;
-
-        const wlRoadT = document.getElementById('wlRoadTable');
-        wlRoadT.innerHTML = '';
-        let gridWL = Array.from({ length: rows }, () => Array(maxCols).fill(null));
-        let curR_wl = 0, curC_wl = 0;
-
-        wlRoadItems.forEach((char, idx) => {
-            if (idx > 0 && char !== wlRoadItems[idx - 1]) { 
-                curC_wl++; 
-                curR_wl = 0; 
-            } else if (idx > 0) { 
-                if (curR_wl + 1 < rows && gridWL[curR_wl+1][curC_wl] === null) {
-                    curR_wl++; 
-                } else {
-                    curC_wl++; 
-                }
-            }
-            if (curC_wl < maxCols) gridWL[curR_wl][curC_wl] = char;
-        });
-
-        for (let r = 0; r < rows; r++) {
-            let tr = document.createElement('tr');
-            for (let c = 0; c <= Math.max(curC_wl, 25); c++) {
-                let td = document.createElement('td');
-                if (gridWL[r][c]) {
-                    let span = document.createElement('span'); 
-                    span.className = 'dot ' + (gridWL[r][c] === 'W' ? 'dot-w' : 'dot-l'); 
-                    span.textContent = gridWL[r][c];
-                    td.appendChild(span);
-                }
-                tr.appendChild(td);
-            }
-            wlRoadT.appendChild(tr);
-        }
-
-        let containerWLRoad = document.getElementById('containerWLRoad');
-        if (containerWLRoad) containerWLRoad.scrollLeft = containerWLRoad.scrollWidth;
-
-        let total = wins + losses;
-        document.getElementById('statTotal').innerText = total;
+        document.getElementById('statTotal').innerText = wins + losses;
         document.getElementById('statWins').innerText = wins;
         document.getElementById('statLosses').innerText = losses;
 
-        let wlTableBody = document.getElementById('wlTableBody');
-        if (hist.length === 0) {
-            wlTableBody.innerHTML = `<tr><td colspan="4" style="color: var(--text-muted);">Chưa có dữ liệu lịch sử...</td></tr>`;
+        const body = document.getElementById('wlTableBody');
+        if (!hist.length) {
+            body.innerHTML = '<tr><td colspan="4" style="color:var(--muted);">Chưa có dữ liệu</td></tr>';
         } else {
-            wlTableBody.innerHTML = wlDetails.map(item => {
-                let actualColor = '';
-                if (currentGame === 'bacc' || currentGame === 'chanle1') {
-                    actualColor = item.actual === config.leftVal ? '#3b82f6' : '#ef4444';
-                } else if (currentGame === 'chanle2') {
-                    actualColor = item.actual === config.leftVal ? '#ef4444' : '#3b82f6';
-                } else if (currentGame === 'longho') {
-                    actualColor = item.actual === 'L' ? '#ef4444' : '#f59e0b';
-                } else {
-                    actualColor = item.actual === 'R' ? '#ef4444' : '#cbd5e1';
-                }
-
-                return `
-                <tr>
-                    <td>#${item.index}</td>
-                    <td style="font-weight:700; color: ${actualColor}">${item.actual}</td>
-                    <td style="color: var(--text-muted);">${item.pred}</td>
-                    <td>
-                        ${item.status.includes('W') ? '<span class="badge-w">WIN (W)' + (item.isWait ? ' - Đợi' : '') + '</span>' : 
-                          item.status.includes('L') ? '<span class="badge-l">LOSS (L)' + (item.isWait ? ' - Đợi' : '') + '</span>' : 
-                          '<span class="badge-wait">ĐỢI (Nghỉ ván)</span>'}
-                    </td>
-                </tr>
-            `}).join('');
-            wlTableBody.parentElement.parentElement.scrollTop = wlTableBody.parentElement.parentElement.scrollHeight;
+            body.innerHTML = wlDetails.map(d => {
+                let badge = '<span style="color:var(--muted);">-</span>';
+                if (d.status === 'W') badge = `<span class="tag tag-w">W${d.isWait ? ' · Đợi' : ''}</span>`;
+                else if (d.status === 'L') badge = `<span class="tag tag-l">L${d.isWait ? ' · Đợi' : ''}</span>`;
+                else if (d.isWait) badge = '<span class="tag tag-wait">Đợi</span>';
+                return `<tr><td>#${d.index}</td><td><b>${d.actual}</b></td><td style="color:var(--muted);">${d.pred}</td><td>${badge}</td></tr>`;
+            }).join('');
+            body.parentElement.parentElement.scrollTop = body.parentElement.parentElement.scrollHeight;
         }
     }
 
+    function renderRoad(tableId, wrapId, items, clsFn) {
+        const rows = 6, maxCols = 200;
+        const tbl = document.getElementById(tableId);
+        tbl.innerHTML = '';
+        const grid = Array.from({ length: rows }, () => Array(maxCols).fill(null));
+        let r = 0, c = 0;
+        items.forEach((ch, i) => {
+            if (i > 0 && ch !== items[i - 1]) { c++; r = 0; }
+            else if (i > 0) { if (r + 1 < rows && grid[r + 1][c] === null) r++; else c++; }
+            if (c < maxCols) grid[r][c] = ch;
+        });
+        for (let row = 0; row < rows; row++) {
+            const tr = document.createElement('tr');
+            for (let col = 0; col <= Math.max(c, 25); col++) {
+                const td = document.createElement('td');
+                if (grid[row][col]) {
+                    const s = document.createElement('span');
+                    s.className = clsFn(grid[row][col]);
+                    s.textContent = grid[row][col];
+                    td.appendChild(s);
+                }
+                tr.appendChild(td);
+            }
+            tbl.appendChild(tr);
+        }
+        const wrap = document.getElementById(wrapId);
+        if (wrap) wrap.scrollLeft = wrap.scrollWidth;
+    }
+
+    try { window.Telegram?.WebApp?.expand?.(); } catch (e) {}
+    init21Days();
     switchGame(currentGame);
-
-    /* =========================================================
-       SCRIPT PHẦN KỶ LUẬT 21 NGÀY (TÁCH KEY & TÊN HÀM RIÊNG)
-       ========================================================= */
-    const KL_KEY_PREFIX = "kl21_merged_v1_";
-    const KL_DEVICE_ID_KEY = "kl21_merged_device_id";
-    const KL_SAVE_MODE_KEY = "kl21_merged_save_mode";
-    const KL_THEME_KEY = "kl21_merged_theme";
-
-    const KL_CHANT_LIBRARY = {
-        morning_wake: {
-            label: "Kệ thức dậy & Tĩnh tâm sáng",
-            text: `Thức dậy miệng mỉm cười,
-Hăm bốn giờ tinh khôi.
-Xin nguyện sống trọn vẹn,
-Mắt thương nhìn cuộc đời.
-Pháp thân tỏa sáng buổi ban mai,
-Tĩnh tọa lòng an miệng mỉm cười.
-Ngày mới nguyện đi trong tỉnh thức,
-Mặt trời trí tuệ rạng muôn nơi.`
-        },
-        morning_vow: {
-            label: "Phát nguyện sáng suốt & Giữ ranh giới",
-            text: `Nam mô Bổn Sư Thích Ca Mâu Ni Phật.
-Xin cho con có đủ tỉnh giác sống trọn một ngày với những niệm lành.
-Nguyện giữ đúng kỷ luật, đúng ranh giới, đúng nhịp đã đặt ra.
-Thắng ít mà giữ được tâm là thắng.
-Được nhiều mà mất tự chủ là thua.`
-        },
-        keep_pace_no_chase: {
-            label: "Giữ nhịp tỉnh táo – Không gỡ",
-            text: `Không vội vàng khi thấy cơ hội.
-Không cay cú khi vừa lỡ một nhịp.
-Đúng kế hoạch thì bước, lệch ranh giới thì dừng.
-Giữ được cái đầu lạnh là giữ được cuộc chơi.`
-        },
-        cool_down_drawdown: {
-            label: "Hạ hỏa khi đang âm / Lỡ nhịp",
-            text: `Thở sâu một nhịp, thả lỏng vai và hàm.
-Thua một ca không làm hỏng cả hành trình.
-Cố gỡ lúc tâm đang nóng chỉ làm nhịp rối thêm.
-Dừng lại nghỉ ngơi, chờ tâm yên rồi mới xét tiếp.`
-        },
-        noon_calm: {
-            label: "Tĩnh tâm giữa ngày (Buổi Trưa)",
-            text: `Dừng lại một phút giữa ngày.
-Thở vào biết tâm đang động hay tĩnh.
-Thở ra buông bớt vội vã và hơn thua.
-Chạm mục tiêu dừng là dừng.
-Chạm ngưỡng chốt âm là nghỉ.
-Tâm chưa an thì chưa bước tiếp.`
-        },
-        evening_gratitude: {
-            label: "Lắng lòng & Tri ân cuối ngày (Buổi Tối)",
-            text: `Một ngày khép lại, lòng lắng xuống như mặt hồ yên.
-Biết ơn những gì đã giữ được đúng kỷ luật.
-Nhận diện thẳng thắn những chỗ còn thiếu sót mà không tự trách móc.
-Buông hết lo âu, an nghỉ trọn vẹn để ngày mai khởi đầu tinh khôi.`
-        },
-        mindful_body_breath: {
-            label: "Quán chiếu hơi thở & Thân tâm",
-            text: `Biết mình đang hít vào nhẹ nhàng.
-Biết mình đang thở ra khoan thai.
-Cảm nhận sự vững chãi của đôi chân trên mặt đất.
-An trú trong hiện tại, không kéo ngày cũ về làm nặng lòng.`
-        },
-        catholic_morning: {
-            label: "Lời phó dâng & Khởi đầu ngày mới",
-            text: `Lạy Chúa, con xin dâng ngày mới này trong tay Ngài.
-Dâng mọi suy nghĩ, lời nói và việc làm hôm nay.
-Xin ban cho con lòng khiêm tốn, sự tỉnh táo và bình an.
-Giữ trọn điều thiện và sống đúng bổn phận.`
-        }
-    };
-
-    const KL_MANTRAS = [
-        "Đúng – Đủ – Đều: Thắng ít là thắng, còn hơn thua nhiều.",
-        "Chia nhỏ ca (mặc định +100/ca, chốt âm -500) để giữ nhịp nhẹ nhàng.",
-        "Đạt target ca là nghỉ ngay – không cố thêm một nhịp nào.",
-        "Chạm chốt âm là dừng hẳn, giữ vốn cho nhịp sau.",
-        "Không vào lệnh khi tâm đang vội hoặc muốn gỡ.",
-        "Một ngày lỡ nhịp không sao, quay lại kỷ luật ngay lập tức."
-    ];
-
-    const KL_RULES = [
-        { id: "morning", name: "1. Đọc kinh & tĩnh tâm buổi sáng", desc: "Tự tích khi xác nhận xong sáng hoặc hết đồng hồ" },
-        { id: "rule", name: "2. Tuân thủ đúng quy tắc & công thức", desc: "Không phá lệ, không bẻ lái theo cảm xúc nhất thời" },
-        { id: "stop", name: "3. Dừng đúng target ca / chốt âm", desc: "Chạm mốc mỗi ca là nghỉ đúng ranh giới, không cố thêm" },
-        { id: "review", name: "4. Điền đủ tổng kết các ca cuối ngày", desc: "Tự tích khi nhập đủ các ca đang mở của 3 buổi" }
-    ];
-
-    const KL_SESSIONS = [
-        { id: "morning", name: "Buổi Sáng", sub: "1–5 ca nhỏ • Kinh & Karaoke sáng", defaultPreset: "morning_wake" },
-        { id: "noon", name: "Buổi Trưa", sub: "1–5 ca nhỏ • Giữ nhịp giữa ngày", defaultPreset: "noon_calm" },
-        { id: "evening", name: "Buổi Tối", sub: "1–5 ca nhỏ • Lắng lòng cuối ngày", defaultPreset: "evening_gratitude" }
-    ];
-
-    let klMemStore = {};
-    let klClockSec = 10 * 60;
-    let klClockTimer = null;
-    let klMantraIdx = 0;
-    let klActiveSpeakingSession = null;
-    let klActiveKaraLineIdx = -1;
-    let klSpeakSessionToken = 0;
-    let klEditingSessionId = null;
-    let klCurrentTheme = "blue";
-
-    function klEscapeHtml(str) {
-        return String(str || "")
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;");
-    }
-
-    function klParseNum(val) {
-        if (val === "" || val === null || val === undefined) return NaN;
-        const cleaned = String(val).trim().replace(/,/g, ".");
-        if (!cleaned || cleaned === "-" || cleaned === "." || cleaned === "-.") return NaN;
-        const n = Number(cleaned);
-        return Number.isFinite(n) ? n : NaN;
-    }
-
-    function klFmtNum(n) {
-        if (!Number.isFinite(n)) return "0";
-        return Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100);
-    }
-
-    function klApplySavedTheme() {
-        try {
-            const saved = localStorage.getItem(KL_THEME_KEY);
-            if (saved && ["blue", "warm", "jade"].includes(saved)) klCurrentTheme = saved;
-        } catch (e) {}
-        klSetTheme(klCurrentTheme, false);
-    }
-
-    function klSetTheme(name, save = true) {
-        klCurrentTheme = name;
-        const zone = document.getElementById("kl21Zone");
-        if (zone) zone.setAttribute("data-theme", name);
-        ["blue", "warm", "jade"].forEach(t => {
-            const btn = document.getElementById(`kl_th_${t}`);
-            if (btn) btn.classList.toggle("active", t === name);
-        });
-        if (save) {
-            try { localStorage.setItem(KL_THEME_KEY, name); } catch (e) {}
-        }
-    }
-
-    function klDetectTgUser() {
-        try {
-            const u = window.Telegram?.WebApp?.initDataUnsafe?.user;
-            if (u && u.id) {
-                const suffix = u.username ? `${u.id}_${u.username}` : `${u.id}`;
-                return { key: `tg_${suffix}`, label: `TG @${u.username || u.id}` };
-            }
-        } catch (e) {}
-        return null;
-    }
-
-    function klSupportsTgCloud() {
-        try {
-            return Boolean(window.Telegram?.WebApp?.CloudStorage);
-        } catch (e) {
-            return false;
-        }
-    }
-
-    function klGetDeviceProfile(reset = false) {
-        try {
-            let existing = reset ? "" : (localStorage.getItem(KL_DEVICE_ID_KEY) || "");
-            if (!existing) {
-                existing = `pro_${Math.random().toString(36).slice(2, 7)}_${Date.now().toString(36).slice(-4)}`;
-                localStorage.setItem(KL_DEVICE_ID_KEY, existing);
-            }
-            return existing;
-        } catch (e) {
-            return "pro_guest_temp";
-        }
-    }
-
-    let klProfileKey = "";
-    let klSaveMode = "auto";
-    let klData = null;
-
-    function klInitProfile() {
-        try {
-            klSaveMode = localStorage.getItem(KL_SAVE_MODE_KEY) || "auto";
-        } catch (e) {
-            klSaveMode = "auto";
-        }
-        const tg = klDetectTgUser();
-        klProfileKey = tg ? tg.key : klGetDeviceProfile(false);
-    }
-
-    function klDefaultSessionChants() {
-        return {
-            morning: { mode: "morning_wake", custom: KL_CHANT_LIBRARY.morning_wake.text },
-            noon: { mode: "noon_calm", custom: KL_CHANT_LIBRARY.noon_calm.text },
-            evening: { mode: "evening_gratitude", custom: KL_CHANT_LIBRARY.evening_gratitude.text }
-        };
-    }
-
-    function klEmptyDaySessions() {
-        return {
-            morning: ["", "", "", "", ""],
-            noon: ["", "", "", "", ""],
-            evening: ["", "", "", "", ""]
-        };
-    }
-
-    function klFreshData() {
-        const days = {};
-        for (let d = 1; d <= 21; d++) {
-            days[d] = {
-                rules: {},
-                sessions: klEmptyDaySessions(),
-                note: "",
-                bad: false,
-                morningAt: ""
-            };
-        }
-        return {
-            cycle: 1,
-            day: 1,
-            target: 100,
-            stopLoss: 500,
-            speechRate: 0.95,
-            hideScores: false,
-            shiftCounts: { morning: 3, noon: 3, evening: 3 },
-            sessionChants: klDefaultSessionChants(),
-            days
-        };
-    }
-
-    function klCleanData(raw) {
-        if (!raw || !raw.days) return klFreshData();
-        if (raw.target === undefined || isNaN(Number(raw.target))) raw.target = 100;
-        if (raw.stopLoss === undefined || isNaN(Number(raw.stopLoss))) raw.stopLoss = 500;
-        if (!raw.speechRate) raw.speechRate = 0.95;
-        if (raw.hideScores === undefined) raw.hideScores = false;
-        if (!raw.shiftCounts) raw.shiftCounts = { morning: 3, noon: 3, evening: 3 };
-        KL_SESSIONS.forEach(s => {
-            const c = Number(raw.shiftCounts[s.id]);
-            raw.shiftCounts[s.id] = (c >= 1 && c <= 5) ? c : 3;
-        });
-
-        if (!raw.sessionChants) raw.sessionChants = klDefaultSessionChants();
-        KL_SESSIONS.forEach(s => {
-            if (!raw.sessionChants[s.id]) {
-                raw.sessionChants[s.id] = { mode: s.defaultPreset, custom: KL_CHANT_LIBRARY[s.defaultPreset].text };
-            }
-        });
-
-        for (let d = 1; d <= 21; d++) {
-            if (!raw.days[d]) {
-                raw.days[d] = { rules: {}, sessions: klEmptyDaySessions(), note: "", bad: false, morningAt: "" };
-            }
-            if (!raw.days[d].sessions) raw.days[d].sessions = klEmptyDaySessions();
-            KL_SESSIONS.forEach(s => {
-                if (!Array.isArray(raw.days[d].sessions[s.id])) {
-                    raw.days[d].sessions[s.id] = ["", "", "", "", ""];
-                } else {
-                    while (raw.days[d].sessions[s.id].length < 5) raw.days[d].sessions[s.id].push("");
-                }
-            });
-        }
-        return raw;
-    }
-
-    function klStorageKey() {
-        return KL_KEY_PREFIX + klProfileKey.replace(/[^a-zA-Z0-9_-]/g, "_");
-    }
-
-    function klLoadData() {
-        const k = klStorageKey();
-        if (klSaveMode === "session") return klCleanData(klMemStore[k] || null);
-        try {
-            const txt = localStorage.getItem(k);
-            return klCleanData(txt ? JSON.parse(txt) : null);
-        } catch (e) {
-            return klCleanData(klMemStore[k] || null);
-        }
-    }
-
-    function klPersistData() {
-        const k = klStorageKey();
-        const json = JSON.stringify(klData);
-        klMemStore[k] = JSON.parse(json);
-
-        if (klSaveMode === "session") {
-            klSetEnvText("Đang dùng chế độ Tạm thời (không lưu lâu dài)");
-            return;
-        }
-
-        try {
-            localStorage.setItem(k, json);
-        } catch (e) {}
-
-        if (klSaveMode === "auto" && klSupportsTgCloud()) {
-            try {
-                window.Telegram.WebApp.CloudStorage.setItem(k, json, (err) => {
-                    if (!err) klSetEnvText("Đã lưu riêng trên Máy + Telegram Cloud");
-                });
-            } catch (e) {}
-        }
-    }
-
-    function klPullTgCloud() {
-        if (klSaveMode === "auto" && klSupportsTgCloud()) {
-            const k = klStorageKey();
-            try {
-                window.Telegram.WebApp.CloudStorage.getItem(k, (err, val) => {
-                    if (!err && val) {
-                        try {
-                            klData = klCleanData(JSON.parse(val));
-                            try { localStorage.setItem(k, JSON.stringify(klData)); } catch (e) {}
-                            klRenderAll();
-                            klSetEnvText("Đã đồng bộ từ Telegram Cloud riêng");
-                        } catch (e) {}
-                    }
-                });
-            } catch (e) {}
-        }
-    }
-
-    function klSetEnvText(msg) {
-        const tg = klDetectTgUser();
-        const who = tg ? tg.label : "Trình duyệt / Webview";
-        const modeLabel = klSaveMode === "auto"
-            ? (klSupportsTgCloud() ? "TG Cloud + Máy" : "Máy (localStorage)")
-            : klSaveMode === "local"
-            ? "Chỉ trên máy"
-            : "Tạm thời";
-        const el = document.getElementById("klEnvStatus");
-        if (el) el.textContent = msg || `${who} • Lưu: ${modeLabel}`;
-    }
-
-    function klSwitchProfile() {
-        stopKl21Speak();
-        const v = document.getElementById("klProfileInput").value.trim();
-        if (!v) return;
-        klProfileKey = v;
-        klData = klLoadData();
-        klPullTgCloud();
-        klSetEnvText();
-        klRenderAll();
-    }
-
-    function klSwitchMode() {
-        klSaveMode = document.getElementById("klModeSelect").value;
-        if (klSaveMode !== "session") {
-            try { localStorage.setItem(KL_SAVE_MODE_KEY, klSaveMode); } catch (e) {}
-        }
-        klData = klLoadData();
-        klPersistData();
-        klPullTgCloud();
-        klSetEnvText();
-        klRenderAll();
-    }
-
-    function klNewDeviceProfile() {
-        stopKl21Speak();
-        klProfileKey = klGetDeviceProfile(true);
-        document.getElementById("klProfileInput").value = klProfileKey;
-        klData = klLoadData();
-        klSetEnvText("Đã tạo mã dấu sâu mới cho thiết bị này");
-        klRenderAll();
-    }
-
-    function klToggleScorePanel() {
-        klData.hideScores = !klData.hideScores;
-        klPersistData();
-        klRenderScoreVisibility();
-    }
-
-    function klRenderScoreVisibility() {
-        const hidden = Boolean(klData.hideScores);
-        document.getElementById("klScorePanel").classList.toggle("hidden", hidden);
-        document.getElementById("klScoreSummaryPanel").classList.toggle("hidden", hidden);
-        document.querySelectorAll(".kl21-session-score-part").forEach(el => {
-            el.style.display = hidden ? "none" : "";
-        });
-        const btn = document.getElementById("klToggleScoreBtn");
-        if (btn) btn.textContent = hidden ? "Hiện điểm ca" : "Ẩn điểm ca";
-    }
-
-    function klGetSessionChantText(sessionId) {
-        const sc = klData.sessionChants[sessionId];
-        if (!sc) return "";
-        if (sc.mode === "custom") return sc.custom || "";
-        return KL_CHANT_LIBRARY[sc.mode]?.text || "";
-    }
-
-    function klGetSessionChantLines(sessionId) {
-        return klGetSessionChantText(sessionId)
-            .split(/\r?\n/)
-            .map(line => line.trim())
-            .filter(Boolean);
-    }
-
-    function klChangeSessionChantMode(sessionId, mode) {
-        stopKl21Speak();
-        const sc = klData.sessionChants[sessionId];
-        sc.mode = mode;
-        if (mode !== "custom" && KL_CHANT_LIBRARY[mode]) {
-            sc.custom = KL_CHANT_LIBRARY[mode].text;
-        }
-        klPersistData();
-        klRenderSessions();
-    }
-
-    function klToggleSessionChantEdit(sessionId) {
-        klEditingSessionId = klEditingSessionId === sessionId ? null : sessionId;
-        klRenderSessions();
-    }
-
-    function klSaveSessionCustomChant(sessionId) {
-        stopKl21Speak();
-        const ta = document.getElementById(`klScEditArea_${sessionId}`);
-        if (!ta) return;
-        klData.sessionChants[sessionId].mode = "custom";
-        klData.sessionChants[sessionId].custom = ta.value.trim();
-        klEditingSessionId = null;
-        klPersistData();
-        klRenderSessions();
-    }
-
-    function klChangeSpeechRate(val) {
-        klData.speechRate = parseFloat(val) || 0.95;
-        klPersistData();
-    }
-
-    function klPickVietnameseVoice() {
-        if (!("speechSynthesis" in window)) return null;
-        const voices = window.speechSynthesis.getVoices() || [];
-        return voices.find(v => /vi/i.test(v.lang)) || voices.find(v => /vietnam/i.test(v.name)) || null;
-    }
-
-    function klHighlightKaraLine(sessionId, lineIdx) {
-        klActiveKaraLineIdx = lineIdx;
-        const box = document.getElementById(`klKaraBox_${sessionId}`);
-        if (!box) return;
-        const lineEls = box.querySelectorAll(".kl21-kara-line");
-        lineEls.forEach((el, i) => {
-            el.classList.remove("active", "spoken");
-            if (i === lineIdx) {
-                el.classList.add("active");
-                const elTop = el.offsetTop - box.offsetTop;
-                const targetScroll = elTop - (box.clientHeight / 2) + (el.clientHeight / 2);
-                box.scrollTop = Math.max(0, targetScroll);
-            } else if (i < lineIdx) {
-                el.classList.add("spoken");
-            }
-        });
-    }
-
-    function klSpeakSessionChant(sessionId, startLine = 0) {
-        if (!("speechSynthesis" in window)) {
-            document.getElementById("klLoaStatus").textContent =
-                "Webview này không hỗ trợ loa — hãy bấm mở liên kết bằng Chrome.";
-            return;
-        }
-
-        if (klActiveSpeakingSession === sessionId && startLine === 0 && window.speechSynthesis.speaking) {
-            stopKl21Speak();
-            return;
-        }
-
-        const lines = klGetSessionChantLines(sessionId);
-        if (!lines.length) return;
-        const safeStart = Math.max(0, Math.min(startLine, lines.length - 1));
-        const sObj = KL_SESSIONS.find(x => x.id === sessionId);
-
-        klSpeakSessionToken++;
-        const myToken = klSpeakSessionToken;
-        klActiveSpeakingSession = sessionId;
-        klActiveKaraLineIdx = safeStart;
-
-        try { window.speechSynthesis.cancel(); } catch (e) {}
-        klRenderSessions();
-        klHighlightKaraLine(sessionId, safeStart);
-
-        const vnVoice = klPickVietnameseVoice();
-        const rate = Number(klData.speechRate) || 0.95;
-
-        function speakLineAt(i) {
-            if (myToken !== klSpeakSessionToken || klActiveSpeakingSession !== sessionId) return;
-            if (i >= lines.length) {
-                klActiveSpeakingSession = null;
-                klActiveKaraLineIdx = -1;
-                document.getElementById("klLoaStatus").textContent = `Đã đọc xong ${sObj ? sObj.name : sessionId}`;
-                klRenderSessions();
-                return;
-            }
-
-            const utter = new SpeechSynthesisUtterance(lines[i]);
-            if (vnVoice) utter.voice = vnVoice;
-            utter.lang = "vi-VN";
-            utter.rate = rate;
-
-            utter.onstart = () => {
-                if (myToken !== klSpeakSessionToken) return;
-                klHighlightKaraLine(sessionId, i);
-                document.getElementById("klLoaStatus").textContent =
-                    `Karaoke ${sObj ? sObj.name : sessionId}: dòng ${i + 1}/${lines.length} (chạm dòng khác để nhảy)`;
-            };
-
-            utter.onend = () => {
-                if (myToken !== klSpeakSessionToken) return;
-                speakLineAt(i + 1);
-            };
-
-            utter.onerror = () => {
-                if (myToken !== klSpeakSessionToken) return;
-                klActiveSpeakingSession = null;
-                klActiveKaraLineIdx = -1;
-                document.getElementById("klLoaStatus").textContent =
-                    "Không phát được loa trong webview này — hãy mở bằng Chrome để nghe rõ.";
-                klRenderSessions();
-            };
-
-            try {
-                window.speechSynthesis.speak(utter);
-            } catch (e) {
-                klActiveSpeakingSession = null;
-                klActiveKaraLineIdx = -1;
-                document.getElementById("klLoaStatus").textContent =
-                    "Không gọi được loa — hãy thử mở bằng Chrome.";
-                klRenderSessions();
-            }
-        }
-
-        speakLineAt(safeStart);
-    }
-
-    function stopKl21Speak() {
-        klSpeakSessionToken++;
-        klActiveSpeakingSession = null;
-        klActiveKaraLineIdx = -1;
-        try {
-            if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-        } catch (e) {}
-        const st = document.getElementById("klLoaStatus");
-        if (st) st.textContent = "Đã tắt loa";
-        if (klData) klRenderSessions();
-    }
-
-    function ringKl21Bell() {
-        try {
-            const ctx = new (window.AudioContext || window.webkitAudioContext)();
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = "sine";
-            osc.frequency.setValueAtTime(528, ctx.currentTime);
-            gain.gain.setValueAtTime(0.22, ctx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.6);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start();
-            osc.stop(ctx.currentTime + 1.6);
-        } catch (e) {}
-    }
-
-    function klRenderClock() {
-        const m = String(Math.floor(klClockSec / 60)).padStart(2, "0");
-        const s = String(klClockSec % 60).padStart(2, "0");
-        document.getElementById("klClockView").textContent = `${m}:${s}`;
-    }
-
-    function klToggleClock() {
-        const btn = document.getElementById("klClockStartBtn");
-        if (klClockTimer) {
-            clearInterval(klClockTimer);
-            klClockTimer = null;
-            btn.textContent = "Tiếp tục";
-            return;
-        }
-        btn.textContent = "Tạm dừng";
-        klClockTimer = setInterval(() => {
-            if (klClockSec > 0) {
-                klClockSec--;
-                klRenderClock();
-            } else {
-                clearInterval(klClockTimer);
-                klClockTimer = null;
-                btn.textContent = "Xong";
-                ringKl21Bell();
-                klMarkMorningDoneNow();
-            }
-        }, 1000);
-    }
-
-    function klResetClock() {
-        if (klClockTimer) {
-            clearInterval(klClockTimer);
-            klClockTimer = null;
-        }
-        const mins = parseInt(document.getElementById("klClockMins").value, 10) || 10;
-        klClockSec = mins * 60;
-        document.getElementById("klClockStartBtn").textContent = "Bắt đầu";
-        klRenderClock();
-    }
-
-    function klMarkMorningDoneNow() {
-        const cur = klData.days[klData.day];
-        cur.bad = false;
-        cur.rules.morning = true;
-        if (!cur.morningAt) {
-            cur.morningAt = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
-        }
-        klPersistData();
-        klRenderAll();
-    }
-
-    function klGetActiveSubShiftCount(sessionId) {
-        const c = Number(klData.shiftCounts?.[sessionId]);
-        return (c >= 1 && c <= 5) ? c : 3;
-    }
-
-    function klChangeSessionShiftCount(sessionId, countStr) {
-        const n = parseInt(countStr, 10);
-        klData.shiftCounts[sessionId] = (n >= 1 && n <= 5) ? n : 3;
-        klSyncAutoReviewRule(klData.days[klData.day]);
-        klPersistData();
-        klRenderRulesList();
-        klRenderSessions();
-        klRenderMapAndKpi();
-    }
-
-    function klCalcSessionStats(dObj, sessionId) {
-        const countOpen = klGetActiveSubShiftCount(sessionId);
-        const arr = dObj.sessions?.[sessionId] || ["", "", "", "", ""];
-        let sum = 0;
-        let entered = 0;
-        let openEntered = 0;
-
-        for (let i = 0; i < 5; i++) {
-            const n = klParseNum(arr[i]);
-            if (!isNaN(n)) {
-                sum += n;
-                entered++;
-                if (i < countOpen) openEntered++;
-            }
-        }
-        return { sum, entered, countOpen, openEntered };
-    }
-
-    function klDaySum(dObj) {
-        let sum = 0;
-        let count = 0;
-        let totalOpen = 0;
-        let totalOpenEntered = 0;
-
-        KL_SESSIONS.forEach(s => {
-            const st = klCalcSessionStats(dObj, s.id);
-            sum += st.sum;
-            count += st.entered;
-            totalOpen += st.countOpen;
-            totalOpenEntered += st.openEntered;
-        });
-
-        return { sum, count, totalOpen, totalOpenEntered };
-    }
-
-    function klSyncAutoReviewRule(dObj) {
-        const ds = klDaySum(dObj);
-        if (ds.totalOpen > 0 && ds.totalOpenEntered >= ds.totalOpen) {
-            dObj.rules.review = true;
-        }
-    }
-
-    function klDayStatus(dObj) {
-        if (dObj.bad) return "bad";
-        const done = KL_RULES.filter(r => dObj.rules[r.id]).length;
-        if (done === KL_RULES.length) return "ok";
-        if (done > 0) return "warn";
-        return "empty";
-    }
-
-    function klSigned(n) {
-        const clean = klFmtNum(n);
-        return n > 0 ? `+${clean}` : clean;
-    }
-
-    function klToggleRule(id) {
-        const cur = klData.days[klData.day];
-        cur.bad = false;
-        cur.rules[id] = !cur.rules[id];
-        if (id === "morning" && cur.rules.morning && !cur.morningAt) {
-            cur.morningAt = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
-        }
-        klPersistData();
-        klRenderAll();
-    }
-
-    function klUpdateConfig() {
-        const t = klParseNum(document.getElementById("klCfgTarget").value);
-        const sl = klParseNum(document.getElementById("klCfgStop").value);
-        if (!isNaN(t)) klData.target = t;
-        if (!isNaN(sl)) klData.stopLoss = Math.abs(sl);
-        klPersistData();
-        klRefreshShiftNumbersOnly();
-    }
-
-    function klSetSubShiftVal(sessionId, subIdx, val, syncInputEl = false) {
-        const cur = klData.days[klData.day];
-        cur.sessions[sessionId][subIdx] = String(val);
-        if (syncInputEl) {
-            const inp = document.getElementById(`klInp_${sessionId}_${subIdx}`);
-            if (inp) inp.value = String(val);
-        }
-        klSyncAutoReviewRule(cur);
-        klPersistData();
-        klRenderRulesList();
-        klRefreshShiftNumbersOnly();
-        klRenderMapAndKpi();
-    }
-
-    function klQuickSubShift(sessionId, subIdx, mode) {
-        const t = Number(klData.target) || 100;
-        const halfT = klFmtNum(t / 2);
-        const curRaw = klData.days[klData.day].sessions[sessionId][subIdx];
-        const curNum = klParseNum(curRaw);
-        const baseNum = isNaN(curNum) ? 0 : curNum;
-
-        if (mode === "target") klSetSubShiftVal(sessionId, subIdx, klFmtNum(t), true);
-        else if (mode === "half") klSetSubShiftVal(sessionId, subIdx, halfT, true);
-        else if (mode === "zero") klSetSubShiftVal(sessionId, subIdx, "0", true);
-        else if (mode === "flip") klSetSubShiftVal(sessionId, subIdx, klFmtNum(-baseNum), true);
-    }
-
-    function klRefreshShiftNumbersOnly() {
-        const cur = klData.days[klData.day];
-        const target = Number(klData.target) || 100;
-        const sl = Math.abs(Number(klData.stopLoss) || 500);
-
-        KL_SESSIONS.forEach(s => {
-            const countOpen = klGetActiveSubShiftCount(s.id);
-            const arr = cur.sessions[s.id] || ["", "", "", "", ""];
-
-            for (let i = 0; i < countOpen; i++) {
-                const raw = arr[i];
-                const n = klParseNum(raw);
-                const tagEl = document.getElementById(`klTag_${s.id}_${i}`);
-                const alertEl = document.getElementById(`klAlert_${s.id}_${i}`);
-
-                let tagClass = "kl21-shift-tag";
-                let tagText = "Chưa nhập";
-                let alertText = `Target: +${klFmtNum(target)} • Chốt âm: -${klFmtNum(sl)}`;
-
-                if (!isNaN(n)) {
-                    if (n >= target) {
-                        tagClass += " ok";
-                        tagText = "Đạt Target";
-                        alertText = "Đã đạt target ca nhỏ — dừng giữ nhịp";
-                    } else if (n <= -sl) {
-                        tagClass += " bad";
-                        tagText = "Chạm chốt âm";
-                        alertText = "Đã chạm chốt âm — ngưng vào tiếp";
-                    } else if (n < 0) {
-                        tagClass += " bad";
-                        tagText = "Đang âm";
-                        alertText = `Còn dư địa chốt âm: ${klFmtNum(sl + n)}`;
-                    } else {
-                        tagClass += " warn";
-                        tagText = "Dưới Target";
-                        alertText = `Còn thiếu so với target ca: +${klFmtNum(target - n)}`;
-                    }
-                }
-
-                if (tagEl) {
-                    tagEl.className = tagClass;
-                    tagEl.textContent = tagText;
-                }
-                if (alertEl) {
-                    alertEl.textContent = alertText;
-                }
-            }
-
-            const sStats = klCalcSessionStats(cur, s.id);
-            const sessionGoal = klFmtNum(target * countOpen);
-            const subEl = document.getElementById(`klSubSum_${s.id}`);
-            if (subEl) {
-                subEl.textContent = `${klSigned(sStats.sum)} / Mục tiêu ${sessionGoal}`;
-                subEl.style.color = sStats.sum > 0 ? "#15803d" : sStats.sum < 0 ? "#b91c1c" : "var(--kl-ink)";
-            }
-        });
-
-        const ds = klDaySum(cur);
-        const dayGoal = klFmtNum(target * (ds.totalOpen > 0 ? ds.totalOpen : 9));
-        const sumEl = document.getElementById("klSumDayVal");
-        if (sumEl) {
-            sumEl.textContent = `${klSigned(ds.sum)} / Mục tiêu ${dayGoal}`;
-            sumEl.style.color = ds.sum > 0 ? "#15803d" : ds.sum < 0 ? "#b91c1c" : "#0f172a";
-        }
-    }
-
-    function klUpdateNote() {
-        klData.days[klData.day].note = document.getElementById("klDayNoteInput").value;
-        klPersistData();
-    }
-
-    function klFlagBadDay() {
-        klData.days[klData.day].bad = true;
-        klPersistData();
-        klRenderAll();
-    }
-
-    function klResetSelectedDay() {
-        klData.days[klData.day] = {
-            rules: {},
-            sessions: klEmptyDaySessions(),
-            note: "",
-            bad: false,
-            morningAt: ""
-        };
-        klPersistData();
-        klRenderAll();
-    }
-
-    function klStepDay(delta) {
-        const next = Math.min(21, Math.max(1, klData.day + delta));
-        klData.day = next;
-        klPersistData();
-        klRenderAll();
-    }
-
-    function klPickDay(d) {
-        klData.day = d;
-        klPersistData();
-        klRenderAll();
-    }
-
-    function klNewCycle() {
-        if (!confirm("Bắt đầu chu kỳ 21 ngày mới từ Ngày 1? (Giữ nguyên Target/Chốt âm, số ca nhỏ & bài đọc)")) return;
-        const nextCycle = (klData.cycle || 1) + 1;
-        const t = klData.target;
-        const sl = klData.stopLoss;
-        const sr = klData.speechRate;
-        const hs = klData.hideScores;
-        const scounts = JSON.parse(JSON.stringify(klData.shiftCounts));
-        const schants = JSON.parse(JSON.stringify(klData.sessionChants));
-        klData = klFreshData();
-        klData.cycle = nextCycle;
-        klData.target = t;
-        klData.stopLoss = sl;
-        klData.speechRate = sr;
-        klData.hideScores = hs;
-        klData.shiftCounts = scounts;
-        klData.sessionChants = schants;
-        klPersistData();
-        klResetClock();
-        klRenderAll();
-    }
-
-    function klToggleDrawer(id) {
-        const el = document.getElementById(id);
-        const open = el.style.display === "block";
-        document.getElementById("klBackupDrawer").style.display = "none";
-        document.getElementById("klProfileDrawer").style.display = "none";
-        el.style.display = open ? "none" : "block";
-        if (!open && id === "klBackupDrawer") klExportJson();
-    }
-
-    function klExportJson() {
-        document.getElementById("klJsonBox").value = JSON.stringify({
-            profile: klProfileKey,
-            exportedAt: new Date().toISOString(),
-            payload: klData
-        });
-    }
-
-    function klImportJson() {
-        const raw = document.getElementById("klJsonBox").value.trim();
-        if (!raw) return;
-        try {
-            const parsed = JSON.parse(raw);
-            klData = klCleanData(parsed.payload || parsed);
-            klPersistData();
-            klRenderAll();
-            alert("Đã khôi phục chuỗi 21 ngày!");
-        } catch (e) {
-            alert("Mã JSON không hợp lệ.");
-        }
-    }
-
-    function klCopyReport() {
-        let okDays = 0, morningDays = 0, badDays = 0, total21 = 0;
-        const lines = [`BÁO CÁO KỶ LUẬT 21 NGÀY [${klProfileKey}] - Chu kỳ #${klData.cycle} (Target/ca: +${klFmtNum(klData.target)}, Chốt âm: -${klFmtNum(klData.stopLoss)})`];
-
-        for (let d = 1; d <= 21; d++) {
-            const item = klData.days[d];
-            const st = klDayStatus(item);
-            const sm = klDaySum(item);
-            if (sm.count > 0) total21 += sm.sum;
-            if (st === "ok") okDays++;
-            if (st === "bad") badDays++;
-            if (item.rules.morning) morningDays++;
-
-            if (st !== "empty" || item.note || sm.count > 0) {
-                const stTxt = st === "ok" ? "ĐẠT" : st === "warn" ? "THIẾU NHỊP" : st === "bad" ? "PHẠM QUY" : "-";
-                const mStat = klCalcSessionStats(item, "morning");
-                const nStat = klCalcSessionStats(item, "noon");
-                const eStat = klCalcSessionStats(item, "evening");
-                const detailTxt = sm.count > 0
-                    ? `| Sáng:${klSigned(mStat.sum)} Trưa:${klSigned(nStat.sum)} Tối:${klSigned(eStat.sum)} = ${klSigned(sm.sum)}`
-                    : "";
-                lines.push(`Ngày ${d}: [${stTxt}] ${detailTxt} ${item.note ? "(" + item.note + ")" : ""}`.trim());
-            }
-        }
-
-        lines.splice(1, 0, `Chuẩn: ${okDays}/21 | Sáng kinh: ${morningDays}/21 | Phạm quy: ${badDays} | Tổng 21 ngày: ${klSigned(total21)}`);
-        const out = lines.join("\n");
-        if (navigator.clipboard) {
-            navigator.clipboard.writeText(out).then(() => alert("Đã sao chép báo cáo!"));
-        } else {
-            alert(out);
-        }
-    }
-
-    function klRenderRulesList() {
-        const cur = klData.days[klData.day];
-        const list = document.getElementById("klRulesList");
-        list.innerHTML = "";
-        KL_RULES.forEach(r => {
-            const checked = Boolean(cur.rules[r.id]);
-            const row = document.createElement("div");
-            row.className = "kl21-rule-item" + (checked ? " done" : "");
-            row.onclick = () => klToggleRule(r.id);
-            row.innerHTML = `
-                <input type="checkbox" ${checked ? "checked" : ""} onclick="event.stopPropagation(); klToggleRule('${r.id}')">
-                <div>
-                    <span class="kl21-rule-name">${r.name}</span>
-                    <span class="kl21-rule-desc">${r.desc}</span>
-                </div>
-            `;
-            list.appendChild(row);
-        });
-    }
-
-    function klRenderSessions() {
-        const cur = klData.days[klData.day];
-        const target = Number(klData.target) || 100;
-        const sl = Math.abs(Number(klData.stopLoss) || 500);
-        const halfLabel = klFmtNum(target / 2);
-
-        document.getElementById("klShiftDayNo").textContent = klData.day;
-        document.getElementById("klSumDayNo").textContent = klData.day;
-        document.getElementById("klGlobalRateSelect").value = String(klData.speechRate || 0.95);
-
-        if (document.activeElement !== document.getElementById("klCfgTarget")) {
-            document.getElementById("klCfgTarget").value = klFmtNum(target);
-        }
-        if (document.activeElement !== document.getElementById("klCfgStop")) {
-            document.getElementById("klCfgStop").value = klFmtNum(sl);
-        }
-
-        const wrap = document.getElementById("klSessionsContainer");
-        wrap.innerHTML = "";
-
-        KL_SESSIONS.forEach(s => {
-            const countOpen = klGetActiveSubShiftCount(s.id);
-            const arr = cur.sessions[s.id] || ["", "", "", "", ""];
-            const sStats = klCalcSessionStats(cur, s.id);
-            const sessionGoal = klFmtNum(target * countOpen);
-
-            let subRowsHtml = "";
-            for (let i = 0; i < countOpen; i++) {
-                const raw = arr[i];
-                subRowsHtml += `
-                    <div class="kl21-sub-shift-row">
-                        <div class="kl21-sub-shift-top">
-                            <div class="kl21-sub-shift-lbl">Ca ${i + 1}</div>
-                            <input type="text" inputmode="decimal" class="kl21-shift-num" id="klInp_${s.id}_${i}" value="${klEscapeHtml(raw ?? "")}" placeholder="Số lẻ / âm / dương..." oninput="klSetSubShiftVal('${s.id}', ${i}, this.value)">
-                            <div class="kl21-shift-tag" id="klTag_${s.id}_${i}">Chưa nhập</div>
-                        </div>
-                        <div class="kl21-shift-quick">
-                            <span class="kl21-shift-alert" id="klAlert_${s.id}_${i}">Target: +${klFmtNum(target)} • Chốt âm: -${klFmtNum(sl)}</span>
-                            <div class="kl21-shift-btns">
-                                <button type="button" class="kl21-btn-soft kl21-btn-xs" onclick="klQuickSubShift('${s.id}', ${i}, 'target')">+${klFmtNum(target)}</button>
-                                <button type="button" class="kl21-btn-soft kl21-btn-xs" onclick="klQuickSubShift('${s.id}', ${i}, 'half')">+${halfLabel}</button>
-                                <button type="button" class="kl21-btn-soft kl21-btn-xs" onclick="klQuickSubShift('${s.id}', ${i}, 'zero')">0</button>
-                                <button type="button" class="kl21-btn-soft kl21-btn-xs" onclick="klQuickSubShift('${s.id}', ${i}, 'flip')">+/-</button>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }
-
-            const sc = klData.sessionChants[s.id];
-            const chantRawText = klGetSessionChantText(s.id);
-            const lines = klGetSessionChantLines(s.id);
-            const isReadingThis = klActiveSpeakingSession === s.id;
-            const isEditingThis = klEditingSessionId === s.id;
-
-            const optionsHtml = Object.entries(KL_CHANT_LIBRARY)
-                .map(([k, v]) => `<option value="${k}" ${sc.mode === k ? "selected" : ""}>${v.label}</option>`)
-                .join("") + `<option value="custom" ${sc.mode === "custom" ? "selected" : ""}>Bài riêng của tôi</option>`;
-
-            const karaHtml = lines.map((ln, idxLine) => {
-                let cls = "kl21-kara-line";
-                if (isReadingThis && idxLine === klActiveKaraLineIdx) cls += " active";
-                else if (isReadingThis && idxLine < klActiveKaraLineIdx) cls += " spoken";
-                return `<div class="${cls}" onclick="klSpeakSessionChant('${s.id}', ${idxLine})" title="Chạm để đọc từ dòng này">${klEscapeHtml(ln)}</div>`;
-            }).join("");
-
-            const countOptionsHtml = [1, 2, 3, 4, 5]
-                .map(n => `<option value="${n}" ${countOpen === n ? "selected" : ""}>${n} ca</option>`)
-                .join("");
-
-            const card = document.createElement("div");
-            card.className = "kl21-session-card";
-            card.innerHTML = `
-                <div class="kl21-session-head">
-                    <div class="kl21-session-title">
-                        <strong>${s.name}</strong>
-                        <span>${s.sub}</span>
-                    </div>
-                    <div class="kl21-session-count-wrap kl21-session-score-part">
-                        <span>Số ca:</span>
-                        <select onchange="klChangeSessionShiftCount('${s.id}', this.value)">${countOptionsHtml}</select>
-                    </div>
-                </div>
-
-                <div class="kl21-session-score-part">
-                    ${subRowsHtml}
-                    <div class="kl21-session-subtotal">
-                        <span>Tổng ${s.name} (${sStats.openEntered}/${countOpen} ca):</span>
-                        <span id="klSubSum_${s.id}">${klSigned(sStats.sum)} / Mục tiêu ${sessionGoal}</span>
-                    </div>
-                </div>
-
-                <div class="kl21-shift-chant-box">
-                    <div class="kl21-shift-chant-controls">
-                        <select onchange="klChangeSessionChantMode('${s.id}', this.value)">${optionsHtml}</select>
-                        <button type="button" class="kl21-btn-speak kl21-btn-xs" onclick="klSpeakSessionChant('${s.id}', 0)">${isReadingThis ? "■ Dừng loa" : "🔊 Karaoke"}</button>
-                        <button type="button" class="kl21-btn-soft kl21-btn-xs" onclick="klToggleSessionChantEdit('${s.id}')">Sửa bài</button>
-                    </div>
-                    <div class="kl21-kara-box" id="klKaraBox_${s.id}">${karaHtml}</div>
-                    <div class="kl21-shift-chant-edit" id="klScEdit_${s.id}" style="display:${isEditingThis ? "block" : "none"};">
-                        <textarea id="klScEditArea_${s.id}">${klEscapeHtml(chantRawText)}</textarea>
-                        <button type="button" class="kl21-btn-primary kl21-btn-xs" onclick="klSaveSessionCustomChant('${s.id}')">Lưu bài cho ${s.name}</button>
-                    </div>
-                </div>
-            `;
-            wrap.appendChild(card);
-        });
-
-        klRefreshShiftNumbersOnly();
-        klRenderScoreVisibility();
-    }
-
-    function klRenderMapAndKpi() {
-        const weeksWrap = document.getElementById("klWeeksContainer");
-        weeksWrap.innerHTML = "";
-
-        let okDays = 0;
-        let morningDays = 0;
-        let streak = 0;
-        let runStreak = 0;
-        let total21 = 0;
-
-        for (let w = 0; w < 3; w++) {
-            const startD = w * 7 + 1;
-            const endD = startD + 6;
-            let weekOk = 0;
-
-            const row = document.createElement("div");
-            row.className = "kl21-week-row";
-
-            for (let d = startD; d <= endD; d++) {
-                const item = klData.days[d];
-                const st = klDayStatus(item);
-                const sm = klDaySum(item);
-                if (sm.count > 0) total21 += sm.sum;
-                if (item.rules.morning) morningDays++;
-                if (st === "ok") {
-                    okDays++;
-                    weekOk++;
-                    runStreak++;
-                    if (runStreak > streak) streak = runStreak;
-                } else {
-                    runStreak = 0;
-                }
-
-                const cell = document.createElement("div");
-                cell.className = `kl21-cell ${st === "empty" ? "" : st} ${d === klData.day ? "selected" : ""}`.trim();
-                let sub = "";
-                if (sm.count > 0) sub = klSigned(sm.sum);
-                else if (st === "ok") sub = "Đạt";
-                else if (st === "warn") sub = "1/2";
-                else if (st === "bad") sub = "Lệch";
-
-                cell.innerHTML = `${d}<small>${sub}</small>`;
-                cell.onclick = () => klPickDay(d);
-                row.appendChild(cell);
-            }
-
-            const block = document.createElement("div");
-            block.className = "kl21-week-block";
-            block.innerHTML = `<div class="kl21-week-title"><span>Tuần ${w + 1} (Ngày ${startD}–${endD})</span><span>Chuẩn: ${weekOk}/7</span></div>`;
-            block.appendChild(row);
-            weeksWrap.appendChild(block);
-        }
-
-        document.getElementById("klKpiDone").textContent = `${okDays}/21`;
-        document.getElementById("klKpiStreak").textContent = `${streak}`;
-        document.getElementById("klKpiMorning").textContent = `${morningDays}`;
-        const kpiSum = document.getElementById("klKpiSum");
-        kpiSum.textContent = klSigned(total21);
-        kpiSum.className = "kl21-kpi-num" + (total21 > 0 ? " pos" : total21 < 0 ? " neg" : "");
-        document.getElementById("klMeterFill").style.width = `${Math.round((okDays / 21) * 100)}%`;
-    }
-
-    function klRenderAll() {
-        document.getElementById("klProfileInput").value = klProfileKey;
-        document.getElementById("klModeSelect").value = klSaveMode;
-        document.getElementById("klCycleBadge").textContent = `Chu kỳ #${klData.cycle || 1}`;
-
-        const cur = klData.days[klData.day];
-        document.getElementById("klDayHeading").textContent = `Ngày ${klData.day} / 21`;
-        document.getElementById("klDaySub").textContent = cur.morningAt
-            ? `Sáng tĩnh tâm lúc ${cur.morningAt}`
-            : "Chưa ghi nhận giờ đọc kinh sáng";
-
-        klRenderRulesList();
-
-        if (document.activeElement !== document.getElementById("klDayNoteInput")) {
-            document.getElementById("klDayNoteInput").value = cur.note || "";
-        }
-
-        klRenderSessions();
-        klRenderMapAndKpi();
-    }
-
-    setInterval(() => {
-        klMantraIdx = (klMantraIdx + 1) % KL_MANTRAS.length;
-        const el = document.getElementById("klMantraBox");
-        if (el) el.textContent = `"${KL_MANTRAS[klMantraIdx]}"`;
-    }, 15000);
-
-    if ("speechSynthesis" in window) {
-        const prevVoicesChanged = window.speechSynthesis.onvoiceschanged;
-        window.speechSynthesis.onvoiceschanged = () => {
-            if (typeof prevVoicesChanged === "function") prevVoicesChanged();
-            klPickVietnameseVoice();
-        };
-    }
-
-    try {
-        window.Telegram?.WebApp?.ready?.();
-    } catch (e) {}
-
-    klApplySavedTheme();
-    klInitProfile();
-    klData = klLoadData();
-    klSetEnvText();
-    klRenderClock();
-    klRenderAll();
-    klPullTgCloud();
 </script>
 </body>
 </html>
